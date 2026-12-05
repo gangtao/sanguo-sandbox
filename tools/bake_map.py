@@ -50,7 +50,7 @@ def smooth(pts, w, seed):
     out.append(P0[-1]); out = np.array(out)
     tang = np.gradient(out, axis=0); nrm = np.stack([-tang[:, 1], tang[:, 0]], 1); nrm /= np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-9
     s_ = np.cumsum(np.r_[0, np.linalg.norm(np.diff(out, axis=0), axis=1)])
-    amp = w * .5 + .006
+    amp = w * .35 + .004
     off = amp * (np.sin(s_ * 13 + seed) + .45 * np.sin(s_ * 31 + seed * 2.3) + .18 * np.sin(s_ * 77 + seed * .7))
     return out + nrm * off[:, None]
 mask = Image.new('L', (W * S, H * S)); md = ImageDraw.Draw(mask)

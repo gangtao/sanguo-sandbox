@@ -19,8 +19,14 @@ export async function loadWorld(base = 'map/') {
   const RV = await (await fetch(base + 'rivers.json')).json();
   return { META, RV };
 }
+// 局部地形起伏（如延津南阪），叠加在高程上
+export const BUMPS = [];
 // 地面高度（米，已夸张），双线性
 export function hAt(x, z) {
+  let b = 0; for (const f of BUMPS) b += f(x, z);
+  return hBase(x, z) + b;
+}
+function hBase(x, z) {
   const [lon, lat] = unproj(x, z);
   const u = (lon - META.lon[0]) / (META.lon[1] - META.lon[0]) * (META.W - 1), v = (META.lat[1] - lat) / (META.lat[1] - META.lat[0]) * (META.H - 1);
   const i = Math.max(0, Math.min(META.W - 2, Math.floor(u))), j = Math.max(0, Math.min(META.H - 2, Math.floor(v)));
@@ -93,7 +99,7 @@ export async function buildTerrain(scene) {
 }
 
 // 水：河道带和湖面。贴地，带一点镜面反光
-export const waterMat = new THREE.MeshPhongMaterial({ color: '#40565c', specular: '#8a8a80', shininess: 60, emissive: '#0a1214' });
+export const waterMat = new THREE.MeshPhongMaterial({ color: '#40565c', specular: '#5a5a54', shininess: 40, emissive: '#0a1214' });
 export function buildWater(scene, RV) {
   for (const r of RV.rivers) {
     const pts = r.pts.map(([lo, la]) => proj(lo, la)), w = r.w * KX * .5, pos = [], idx = [];

@@ -28,6 +28,7 @@ export class Army {
     return { a, b, u, k };
   }
   center(t) { const { a, b, u } = this.seg(t); return [lerp(a.x, b.x, u), lerp(a.z, b.z, u), lerpAng(a.yaw, b.yaw, u)]; }
+  get side() { return this.geo.userData?.side || null; }
   state(t) { return this.seg(t).a.st || 'hold'; }
   // 第一个溃散关键帧的时间
   routT() { const k = this.kf.find(k => k.st === 'rout'); return k ? k.t : Infinity; }
@@ -68,9 +69,9 @@ export class Army {
 export class Volley {
   constructor(scene, o) { // o: {from:[[x,z]...], to:[[x,z]...], n, t0, t1, period, h, mat}
     Object.assign(this, { n: 300, period: 3.2, h: 40 }, o);
-    const g = new THREE.CylinderGeometry(.03, .03, 1.6, 3).rotateX(Math.PI / 2);
-    this.mesh = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: '#1a1410' }), this.n); this.mesh.frustumCulled = false; scene.add(this.mesh);
-    this.a = []; for (let i = 0; i < this.n; i++) { const f = this.from[Math.floor(R() * this.from.length)], to = this.to[Math.floor(R() * this.to.length)]; this.a.push({ f: [f[0] + (R() - .5) * 30, f[1] + (R() - .5) * 30], to: [to[0] + (R() - .5) * 25, to[1] + (R() - .5) * 25], ph: R() * .25 + Math.floor(R() * 3) * .33 }); }
+    const g = this.geo || new THREE.CylinderGeometry(.03, .03, 1.6, 3).rotateX(Math.PI / 2);
+    this.mesh = new THREE.InstancedMesh(g, this.mat || new THREE.MeshBasicMaterial({ color: '#1a1410' }), this.n); this.mesh.frustumCulled = false; scene.add(this.mesh);
+    this.a = []; for (let i = 0; i < this.n; i++) { const f = this.from[Math.floor(R() * this.from.length)], to = this.to[Math.floor(R() * this.to.length)]; this.a.push({ f: [f[0] + (R() - .5) * (this.spread ?? 30), f[1] + (R() - .5) * (this.spread ?? 30)], to: [to[0] + (R() - .5) * (this.spread ?? 25), to[1] + (R() - .5) * (this.spread ?? 25)], ph: R() * .25 + Math.floor(R() * 3) * .33 }); }
   }
   update(t) {
     const on = t > this.t0 && t < this.t1; this.mesh.visible = on; if (!on) return;

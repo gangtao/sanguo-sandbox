@@ -4,47 +4,64 @@
 <title>官渡之战沙盘</title>
 <style>
 @font-face{font-family:WK;src:url(wk.woff2) format('woff2')}
-:root{--ink:#f2e6cc;--dim:#b9a98a;--bg:#120e0a;--cao:#b8362a;--yuan:#c9a040;--liu:#3f7a72;--panel:rgba(18,13,9,.72);--line:rgba(242,230,204,.18)}
+:root{--ink:#f2e8d2;--dim:#b8aa8c;--bg:#120e0a;--cao:#c2402f;--yuan:#d0a644;--liu:#4f8a80;--panel:rgba(16,12,8,.66);--line:rgba(242,232,210,.16)}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:WK,serif}
-canvas{display:block;width:100%;height:100%}
+canvas{display:block;width:100%;height:100%;touch-action:none}
 #ui{position:fixed;inset:0;pointer-events:none}
-#act{position:absolute;left:24px;top:18px;text-shadow:0 2px 8px #000}
-#act .t{font-size:30px;letter-spacing:2px}
-#act .d{font-size:16px;color:var(--dim);margin-top:4px}
-#act .c{font-size:15px;color:var(--dim);margin-top:8px;max-width:420px;line-height:1.5}
-#sub{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:min(860px,calc(100% - 32px));text-align:center;font-size:26px;line-height:1.55;text-shadow:0 2px 6px #000,0 0 18px #000;transition:opacity .4s}
-#card{position:absolute;right:20px;top:150px;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;transition:opacity .4s}
-#card .q{font-size:18px;line-height:1.6}
-#card .s{font-size:14px;color:var(--dim);margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.lv{font-size:13px;padding:1px 7px;border-radius:3px;white-space:nowrap}
+#act{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:14px;display:flex;align-items:baseline;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:18px;max-width:calc(100% - 300px)}
+#act .d{font-size:14px;color:var(--dim);white-space:nowrap}
+#act .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stat{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:14px;width:208px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px}
+#stat .row{display:grid;grid-template-columns:18px 1fr 1fr 1fr;gap:6px;align-items:center;margin:3px 0}
+#stat .h{color:var(--dim);font-size:11px}
+.bar{height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;transition:width .3s}
+#title{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;transition:opacity .8s;opacity:0;text-shadow:0 2px 16px #000,0 0 30px #000;width:min(720px,calc(100% - 32px))}
+#title .t{font-size:44px;letter-spacing:4px}
+#title .d{font-size:17px;color:var(--dim);margin-top:8px}
+#title .c{font-size:18px;margin-top:14px;line-height:1.6}
+#cap{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(880px,calc(100% - 32px));background:linear-gradient(rgba(14,10,7,.0),rgba(14,10,7,.62) 18%,rgba(14,10,7,.62));border-radius:12px;padding:14px 20px 12px;text-align:center}
+#sub{font-size:24px;line-height:1.55;text-shadow:0 1px 4px #000}
+#q{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:15px;color:var(--dim);line-height:1.55;display:flex;gap:10px;justify-content:center;align-items:baseline;flex-wrap:wrap}
+#q .qt{color:#e0d3b6}
+.lv{font-size:12px;padding:1px 7px;border-radius:3px;white-space:nowrap;color:#f2e8d2}
 .lv.史书{background:#2f5a3a}.lv.推测{background:#7a5a1e}.lv.推想{background:#555}
-#stat{position:absolute;right:20px;top:18px;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:14px}
-#stat .row{display:grid;grid-template-columns:34px 1fr 1fr 1fr;gap:6px;align-items:center;margin:3px 0}
-#stat .h{color:var(--dim);font-size:12px}
-.bar{height:7px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%}
-#bot{position:absolute;left:0;right:0;bottom:0;padding:10px max(20px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgba(0,0,0,.75));pointer-events:auto;display:flex;align-items:center;gap:12px}
-#bot button{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer}
-#tl{position:relative;flex:1;height:34px;cursor:pointer}
-#tl .seg{position:absolute;top:12px;height:8px;background:rgba(255,255,255,.14);border-right:2px solid rgba(0,0,0,.6)}
-#tl .seg span{position:absolute;top:-16px;left:3px;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;max-width:100%}
-#tl .fill{position:absolute;top:12px;left:0;height:8px;background:var(--yuan);opacity:.75;border-radius:2px}
-#tl .knob{position:absolute;top:7px;width:4px;height:18px;background:var(--ink);margin-left:-2px}
-#time{font-size:14px;color:var(--dim);min-width:92px;text-align:right}
-#legend{position:absolute;left:24px;bottom:70px;font-size:13px;color:var(--dim);line-height:1.6}
-#legend b{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
-@media (max-width:760px){#card{display:none}#stat{width:220px;font-size:12px}#sub{font-size:20px;bottom:84px}#act .t{font-size:22px}#act .c{display:none}#legend{display:none}}
+#bot{position:absolute;left:0;right:0;bottom:0;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:auto;display:flex;align-items:center;gap:10px}
+#bot button{font:inherit;font-size:15px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+#tl{position:relative;flex:1;height:30px;cursor:pointer;min-width:0}
+#tl .seg{position:absolute;top:16px;height:6px;background:rgba(255,255,255,.14);border-right:2px solid rgba(0,0,0,.7)}
+#tl .seg span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:12px;color:var(--dim)}
+#tl .seg.on span{color:var(--ink)}
+#tl .fill{position:absolute;top:16px;left:0;height:6px;background:var(--yuan);opacity:.75;border-radius:2px}
+#tl .knob{position:absolute;top:11px;width:4px;height:16px;background:var(--ink);margin-left:-2px;border-radius:2px}
+#time{font-size:13px;color:var(--dim);min-width:84px;text-align:right}
+#labs{position:absolute;inset:0;overflow:hidden}
+.lb{position:absolute;left:0;top:0;padding:2px 8px;border-radius:4px;font-size:14px;line-height:1.35;white-space:nowrap;pointer-events:auto;cursor:pointer;background:rgba(30,22,14,.8);border:1px solid rgba(200,170,120,.35);color:#f2e8d2;display:none;will-change:transform}
+.lb:hover{border-color:#f2e8d2}
+.lb.big{font-size:16px;padding:3px 10px}
+.lb.minor{font-size:12px;color:var(--dim)}
+.lb.geo{background:none;border:none;color:#cfe0e4;text-shadow:0 1px 3px #000,0 0 8px #000;font-size:13px;letter-spacing:3px;pointer-events:none}
+.lb.geo.mt{color:#e8dcc0}
+.lb.cao{background:rgba(130,34,24,.9);border-color:rgba(255,190,170,.4)}.lb.yuan{background:rgba(128,98,34,.92);border-color:rgba(255,230,160,.4)}.lb.liu{background:rgba(48,104,94,.92)}
+.lb.tok{font-size:13px}
+.lb.tag{font-size:13px;border-radius:999px}
+.lb.front{font-size:13px;letter-spacing:1px}
+.lb i{font-style:normal;font-size:11px;opacity:.75;margin-left:4px}
+#info{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:58px;width:280px;background:rgba(16,12,8,.9);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--dim);pointer-events:auto}
+#info b{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;border-radius:2px}
+@media (max-width:760px){#stat{display:none}#act{max-width:calc(100% - 32px);font-size:15px}#sub{font-size:18px}#q{font-size:13px}#title .t{font-size:30px}#cap{bottom:58px;padding:10px 12px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="c"></canvas>
 <div id="load" style="position:fixed;inset:0;display:grid;place-items:center;font-size:22px;color:#d8c8a8;background:#120e0a;z-index:5">正在铺沙盘……</div>
 <div id="ui">
-  <div id="act"><div class="t"></div><div class="d"></div><div class="c"></div></div>
+  <div id="labs"></div>
+  <div id="act"><span class="t"></span><span class="d"></span></div>
   <div id="stat"></div>
-  <div id="card"><div class="q"></div><div class="s"><span class="src"></span><span class="lv"></span></div></div>
-  <div id="sub"></div>
-  <div id="legend"><div><b style="background:var(--cao)"></b>曹军　<b style="background:var(--yuan)"></b>袁军　<b style="background:var(--liu)"></b>刘备等</div><div>旗色服色为画面推想，史书未载；拖动画面可缩放旋转</div><div>地形：真实高程（夸张三倍）；汉代河道为学界推测</div></div>
-  <div id="bot"><button id="pp">暂停</button><button id="sp">1×</button><button id="fc" hidden>回到自动镜头</button><div id="tl"></div><div id="time"></div></div>
+  <div id="title"><div class="t"></div><div class="d"></div><div class="c"></div></div>
+  <div id="cap"><div id="sub"></div><div id="q"><span class="qt"></span><span class="src"></span><span class="lv"></span></div></div>
+  <div id="info" hidden><div><b style="background:var(--cao)"></b>曹军　<b style="background:var(--yuan)"></b>袁军　<b style="background:var(--liu)"></b>刘备等</div><div>旗色、服色为画面推想，史书未载。</div><div>地形为真实高程，竖向夸张三倍；汉代河道、大道、城址为学界推测的近似位置。</div><div>字幕下方是《三国志》原文，标注“史书”“推测”“推想”三级。</div><div>点地名、部队名或地上的色块，镜头会推近并跟随；拖动画面可缩放、旋转；空格暂停，左右键快退快进。</div><div>近景地上的红、黄色块是部队所在，三角指向前进方向。</div></div>
+  <div id="bot"><button id="pp">暂停</button><button id="sp">1×</button><div id="tl"></div><div id="time"></div><button id="fc" hidden>回到自动镜头</button><button id="ib">说明</button></div>
 </div>
 <script type="module" src="js/main.js"></script>
 </body></html>

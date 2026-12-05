@@ -229,3 +229,12 @@ export function instances(geo, mat, items, shadow = true) {
   items.forEach((it, i) => { o.position.set(it[0], it[1], it[2]); o.rotation.set(0, it[3] || 0, 0); o.scale.setScalar(it[4] || 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
   m.count = items.length; m.castShadow = shadow; m.receiveShadow = true; m.frustumCulled = false; return m;
 }
+// 卸鞍的马（延津南阪“令騎解鞍放馬”）
+export function horseOnly(c = COL.horse) { return merge([box(.56, .62, 1.7, 0, 1.22, 0, c), box(.3, .62, .34, 0, 1.5, .95, c).rotateX(.5).translate(0, -.1, .2), box(.24, .26, .56, 0, .95, 1.45, c), box(.08, .4, .5, 0, 1.6, .85, COL.horse3), ...[[-.18, .62], [.18, .62], [-.18, -.62], [.18, -.62]].map(([x, z]) => box(.13, .95, .15, x, .48, z, c)), cyl(.05, .1, .7, 0, 1.15, -1.05, COL.horse3, 4)]); }
+// 随军百姓（白马徙民）：短褐，无甲
+export function civilian(c = '#7a6a54') { return merge([box(.13, .7, .15, -.1, .35, 0, '#4a3e30'), box(.13, .7, .15, .1, .35, 0, '#4a3e30'), cyl(.19, .27, .7, 0, .95, 0, c, 6), box(.38, .4, .24, 0, 1.3, 0, c), sph(.11, 0, 1.6, 0, COL.skin), box(.24, .08, .24, 0, 1.72, 0, '#3a3028'), box(.5, .4, .4, 0, 1.3, -.32, '#9a8a68')]); }
+// 夜袭乌巢的士卒：人抱束薪
+export function carrier(side) { return merge([infantry('dao', side), paint(new THREE.CylinderGeometry(.22, .22, 1.3, 6).rotateZ(Math.PI / 2 - .3).translate(.05, 1.2, .3), '#8a7044')]); }
+// 土山：夯土堆成的高台，可在上面立橹射营中
+export function mound(r = 32, h = 18) { const g = new THREE.CylinderGeometry(r * .45, r, h, 14, 3); const p = g.attributes.position; let s = 4; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > -h / 2 + .1 && y < h / 2 - .1) { s = s * 16807 % 2147483647; p.setX(i, p.getX(i) * (.92 + .16 * s / 2147483647)); p.setZ(i, p.getZ(i) * (.92 + .16 * ((s * 7) % 2147483647) / 2147483647)); } } g.translate(0, h / 2, 0); return paint(g, '#8e7656'); }
+export const stoneGeo = () => new THREE.IcosahedronGeometry(.45, 0);

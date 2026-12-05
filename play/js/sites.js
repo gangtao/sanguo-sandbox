@@ -1,6 +1,6 @@
 // 战区和近景：每个战场一组建筑、地面细节、军阵剧本、镜头
 import * as THREE from 'three';
-import { hAt, proj, waterMat } from './world.js';
+import { hAt, proj, waterMat, BUMPS } from './world.js';
 import * as M from './models.js';
 import { Army, Volley, ARMIES } from './army.js';
 import { emitter, fireLight } from './fx.js';
@@ -117,7 +117,8 @@ function followGroup(scene, army, obj, off, fallT) {
   });
 }
 const geos = {};
-const G = (k, f) => geos[k] || (geos[k] = f());
+const sideOf = k => /cao|C$|carry|cflag/.test(k) ? 'cao' : /yuan|Y$/.test(k) ? 'yuan' : /L$|liu/.test(k) ? 'liu' : null;
+const G = (k, f) => geos[k] || (geos[k] = Object.assign(f(), { userData: { side: sideOf(k) } }));
 
 // ================== 白马 ==================
 // 关羽传：“羽望見良麾蓋，策馬刺良於萬眾之中，斬其首還”。武帝纪：“未至十餘里，良大驚，來逆戰”。
@@ -207,7 +208,7 @@ export function baima(scene, P, A) {
 }
 
 // 其余城邑：按规模建汉代城池（许都、邺城较大），四周田地村落
-const TOWN = { xu: 420, ye: 460, liyang: 200, yanjin: 130, yangwu: 170, yuanwu: 140, ji: 160, huojia: 140, aocang: 120, xingyang: 200, zhongmu: 150, suanzao: 140, guandu: 0, wuchao: 0, gushi: 0, baima: 0 };
+export const TOWN = { xu: 420, ye: 460, liyang: 200, yanjin: 130, yangwu: 170, yuanwu: 140, ji: 160, huojia: 140, aocang: 120, xingyang: 200, zhongmu: 150, suanzao: 140, guandu: 0, wuchao: 0, gushi: 0, baima: 0 };
 export function towns(scene, P) {
   for (const id in P) {
     if (id.startsWith('_') || P[id].offmap) continue;
@@ -218,4 +219,200 @@ export function towns(scene, P) {
     scatterTrees(scene, x, z, half * 6, 160, (a, b) => Math.max(Math.abs(a), Math.abs(b)) < half + 80);
     for (let k = 0; k < 4; k++) { const a = R() * PI * 2, d = half * (2.5 + R() * 3); hamlet(scene, x + Math.cos(a) * d, z + Math.sin(a) * d, 8 + Math.floor(R() * 6)); }
   }
+}
+
+// 低缓土坡（南阪）
+function slope(scene, cx, cz, w, d, h) {
+  BUMPS.push((x, z) => { const fx = (x - cx) / (w / 2), fz = (z - cz) / (d / 2); if (Math.abs(fx) >= 1 || Math.abs(fz) >= 1) return 0; return h * Math.pow((1 - fx * fx) * (1 - fz * fz), .8); });
+  const g = new THREE.PlaneGeometry(w * 1.05, d * 1.05, 70, 36); g.rotateX(-PI / 2);
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, hAt(cx + p.getX(i), cz + p.getZ(i)) - .3);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#9a8662', roughness: 1 })); m.position.set(cx, 0, cz); m.receiveShadow = m.castShadow = true; scene.add(m);
+}
+
+// ================== 延津南阪 ==================
+// 武帝纪：“公勒兵駐營南阪下，使登壘望之……乃令騎解鞍放馬。是時，白馬輜重就道……紹騎將文醜與劉備將五六千騎前後至……或分趣輜重。公曰：可矣。乃皆上馬。時騎不滿六百，遂縱兵擊，大破之，斬醜。”
+export function yanjin(scene, P, A) {
+  const [ox0, oz0] = proj(P.yanjin.lon, P.yanjin.lat), ox = ox0, oz = oz0 + 2600; // 南阪在延津城南
+  const T18 = A('yanjin', 18), T28 = A('yanjin', 28), T38 = A('yanjin', 38), T46 = A('yanjin', 46), T54 = A('yanjin', 54);
+  const sy = slope(scene, ox, oz + 120, 1300, 520, 22);
+  decal(scene, ox, oz, 6000, x => { fields(x, -2800, -2600, 2800, 2800, (a, b) => Math.abs(b - 60) < 330 && Math.abs(a) < 700); road(x, [[2900, -150], [800, -90], [0, -60], [-2900, -20]], 9); road(x, [[0, -2900], [0, -60]], 8); });
+  // 曹营：坡上小营
+  camp(scene, ox, oz + 170, 260, 150, PI, 'cao', { towerH: 8 });
+  scatterTrees(scene, ox, oz, 2600, 220, (x, z) => Math.abs(z - 120) < 320 && Math.abs(x) < 700 || Math.abs(z + 60) < 25);
+  hamlet(scene, ox + 1400, oz + 900, 10); hamlet(scene, ox - 1600, oz - 900, 9);
+  const mat = VC;
+  // 卸鞍放马：坡下散放的马和站着的骑士
+  const hk = [{ t: T18 - 40, x: ox - 40, z: oz + 30, yaw: PI, st: 'melee', spread: 2.2 }];
+  const horses = new Army(scene, { geo: G('horse0', () => M.horseOnly()), mat, cols: 30, rows: 10, sp: 3.2, loose: 1.4, kf: hk, hideAfter: T38 + 1.5, yAbs: undefined });
+  const grooms = new Army(scene, { geo: G('dao' + 'cao', () => M.infantry('dao', 'cao')), mat, cols: 30, rows: 4, sp: 5, loose: 1.4, kf: [{ t: T18 - 40, x: ox - 40, z: oz + 60, yaw: 0, st: 'hold', spread: 1.6 }], hideAfter: T38 + 1.5 });
+  horses.update = (orig => function (t) { orig.call(this, t); })(horses.update);
+  // 上马后的六百骑：从坡下冲向北面散开的袁军骑兵
+  const cav = new Army(scene, { geo: G('ridcao', () => M.rider('cao')), mat, cols: 30, rows: 10, sp: 2.6, rider: true, loose: .7, hideBefore: true, kf: [{ t: T38 + 1.5, x: ox - 40, z: oz + 20, yaw: PI, st: 'hold' }, { t: T46, x: ox - 40, z: oz + 10, yaw: PI, st: 'charge' }, { t: T46 + 6, x: ox + 60, z: oz - 420, yaw: PI, st: 'melee' }, { t: T46 + 12, x: ox + 80, z: oz - 470, yaw: PI, st: 'charge' }, { t: T54 + 10, x: ox + 200, z: oz - 1300, yaw: PI, st: 'hold' }], cas: [{ t0: T46 + 6, t1: T46 + 12, frac: .05 }] });
+  const cao = new Army(scene, { geo: G('cmdC', () => M.commander('cao')), mat, cols: 1, rows: 1, rider: true, kf: [{ t: T18 - 40, x: ox + 10, z: oz + 160, yaw: PI, st: 'hold' }] });
+  followGroup(scene, cao, M.huiGai('cao'), [6, -4]);
+  // 白马辎重和百姓：沿大路从东而来，摆在路上作饵
+  const carts = []; for (let i = 0; i < 90; i++) { const x = ox + 60 + i * 16 + R() * 4, z = oz - 70 + Math.sin(i * .3) * 6 + (R() - .5) * 4; carts.push([x, hAt(x, z), z, -PI / 2 + (R() - .5) * .2]); }
+  scene.add(M.instances(M.cart(), VC, carts)); scene.add(M.instances(M.ox(), VC, carts.map(c => [c[0] - 4.5, c[1], c[2], c[3]])));
+  const folk = new Army(scene, { geo: G('civ', () => M.civilian()), mat, cols: 160, rows: 2, sp: 9, loose: 1.5, kf: [{ t: T18 - 40, x: ox + 780, z: oz - 60, yaw: -PI / 2, st: 'hold' }, { t: T38, x: ox + 780, z: oz - 60, yaw: -PI / 2, st: 'hold' }, { t: T38 + 2, x: ox + 780, z: oz - 60, yaw: -PI / 2, st: 'rout', dir: 0 }] });
+  folk.u.forEach(u => { const a = u.lx; u.lx = u.lz; u.lz = a; });
+  // 袁军骑兵：先到五六百，渐多；一部分散去抢辎重
+  const yk = (x0, z0, x1, z1, tArr, loot) => [{ t: T18 - 4, x: x0, z: z0, yaw: 0, st: 'march' }, { t: tArr, x: x1, z: z1, yaw: 0, st: 'hold' }, ...(loot ? [{ t: T38, x: x1, z: z1, yaw: 0, st: 'march' }, { t: T38 + 6, x: loot[0], z: loot[1], yaw: PI / 2, st: 'melee', spread: 2.4 }] : []), { t: T46 + 6, x: loot ? loot[0] : x1, z: loot ? loot[1] : z1, yaw: 0, st: 'melee' }, { t: T46 + 9, x: loot ? loot[0] : x1, z: loot ? loot[1] : z1, yaw: 0, st: 'rout', dir: PI }];
+  const yr = G('ridyuan', () => M.rider('yuan'));
+  const Y = [
+    new Army(scene, { geo: yr, mat, cols: 26, rows: 8, sp: 2.8, rider: true, hideBefore: true, kf: yk(ox + 100, oz - 2600, ox + 60, oz - 560, T18 + 8, null), cas: [{ t0: T46 + 6, t1: T46 + 10, frac: .3 }] }),
+    new Army(scene, { geo: yr, mat, cols: 30, rows: 10, sp: 2.8, rider: true, hideBefore: true, kf: yk(ox + 700, oz - 2900, ox + 500, oz - 620, T28, [ox + 520, oz - 110]), cas: [{ t0: T46 + 6, t1: T46 + 12, frac: .3 }] }),
+    new Army(scene, { geo: yr, mat, cols: 30, rows: 10, sp: 2.8, rider: true, hideBefore: true, kf: yk(ox - 500, oz - 3000, ox - 380, oz - 640, T28 + 4, [ox + 220, oz - 100]), cas: [{ t0: T46 + 6, t1: T46 + 12, frac: .3 }] }),
+  ];
+  // 步兵不可胜数：远处大片步卒
+  Y.push(new Army(scene, { geo: G('jiyuan', () => M.infantry('ji', 'yuan')), mat, cols: 80, rows: 12, sp: 1.8, hideBefore: true, kf: [{ t: T18 + 2, x: ox + 200, z: oz - 2900, yaw: 0, st: 'march' }, { t: T46 + 10, x: ox + 200, z: oz - 1500, yaw: 0, st: 'hold' }, { t: T54, x: ox + 200, z: oz - 1500, yaw: 0, st: 'rout', dir: PI }] }));
+  const chou = new Army(scene, { geo: G('cmdY', () => M.commander('yuan')), mat, cols: 1, rows: 1, rider: true, hideBefore: true, kf: [{ t: T18 - 4, x: ox + 640, z: oz - 2900, yaw: 0, st: 'march' }, { t: T28, x: ox + 500, z: oz - 650, yaw: 0, st: 'hold' }, { t: T46 + 5, x: ox + 480, z: oz - 600, yaw: 0, st: 'hold' }], cas: [{ t0: T46 + 8, t1: T46 + 8, frac: 1 }] });
+  followGroup(scene, chou, M.huiGai('yuan'), [6, -4], T46 + 8.2);
+  const lb = new Army(scene, { geo: G('cmdL', () => M.commander('liu')), mat, cols: 1, rows: 1, rider: true, hideBefore: true, kf: [{ t: T18 - 4, x: ox - 420, z: oz - 3000, yaw: 0, st: 'march' }, { t: T28 + 4, x: ox - 400, z: oz - 680, yaw: 0, st: 'hold' }, { t: T46 + 8, x: ox - 400, z: oz - 680, yaw: 0, st: 'rout', dir: PI }] });
+  const dust = []; for (let i = 0; i < 50; i++) { const u = i / 50, x = ox + (R() - .3) * 1200, z = oz - 2900 + 2300 * u; dust.push([x, hAt(x, z) + 1, z, T18 - 4 + 14 * u]); }
+  emitter(scene, dust, { kind: 'smoke', per: 8, h: 12, r: 40, size: 26, life: 7, dur: 30, color: '#a89070' });
+  const armies = { cav, chou, lb, cao };
+  const shots = [
+    { t: T18, x: ox + 60, z: oz - 300, d: 1700, pitch: .32, yaw: .25 },
+    { t: T18 + 7, x: ox + 20, z: oz - 500, d: 260, pitch: .1, yaw: .05 },
+    { t: T28, x: ox - 30, z: oz + 30, d: 120, pitch: .24, yaw: -.6 },
+    { t: T28 + 6, x: ox + 420, z: oz - 70, d: 160, pitch: .2, yaw: .8 },
+    { t: T38, x: ox + 350, z: oz - 120, d: 260, pitch: .3, yaw: 1.2 },
+    { t: T38 + 6, x: ox - 40, z: oz + 20, d: 140, pitch: .22, yaw: -2.6 },
+    { t: T46, dyn: 'cav', d: 150, pitch: .18, yaw: .4 },
+    { t: T46 + 6.5, x: ox + 480, z: oz - 600, d: 60, pitch: .2, yaw: 2.4 },
+    { t: T54, x: ox + 100, z: oz - 500, d: 1500, pitch: .42, yaw: .5 },
+  ];
+  return { shots, armies, tags: [['cao', '曹操', 'cao'], ['chou', '文丑', 'yuan', T46 + 8], ['lb', '刘备', 'liu']] };
+}
+
+// ================== 官渡两营 ==================
+// 武帝纪：“紹連營稍前，依沙塠爲屯，東西數十里。公亦分營與相當”；袁绍传：“紹爲高櫓，起土山，射營中，營中皆蒙楯……太祖乃爲發石車，擊紹樓，皆破……紹爲地道，欲襲太祖營。太祖輙於內爲長塹以拒之。”
+export function guandu(scene, P, A) {
+  const [ox, oz] = proj(P.guandu.lon, P.guandu.lat);
+  const S0 = A('standoff', 0), S20 = A('standoff', 20), S30 = A('standoff', 30), S38 = A('standoff', 38), S46 = A('standoff', 46), S56 = A('standoff', 56);
+  const W0 = A('wuchao', 0), W20 = A('wuchao', 20), W28 = A('wuchao', 28), C0 = A('collapse', 0), C12 = A('collapse', 12), C20 = A('collapse', 20), END = A('epilogue', 0);
+  const zc = oz + 450, zy = oz - 900; // 曹营在南，袁营在北，相距约一千三百米
+  decal(scene, ox, oz, 9000, x => {
+    x.fillStyle = 'rgba(150,132,96,.2)'; x.fillRect(-4500, -4500, 9000, 9000);
+    fields(x, -4200, -4200, 4200, 4200, (a, b) => b > -1500 && b < 900);
+    x.fillStyle = 'rgba(176,156,120,.55)'; x.fillRect(-4450, -1350, 8900, 800); // 沙堆一带
+    x.fillStyle = 'rgba(110,92,66,.55)'; x.fillRect(-3000, -520, 6000, 1100); // 两营之间踩踏地
+    x.strokeStyle = 'rgba(40,30,22,.85)'; x.lineWidth = 7; x.beginPath(); x.moveTo(-1500, 260); x.lineTo(1500, 260); x.stroke(); // 长堑
+  });
+  // 曹营：官渡城（夯土小城）加东西连营
+  const fort = hanCity(scene, ox, zc, 200, { wallH: 8 });
+  for (const dx of [-2300, -1500, -800, 800, 1500, 2300]) camp(scene, ox + dx, zc + 40, 480, 300, PI, 'cao');
+  // 长堑：营内挖的长沟（暗色长条）
+  { const g = new THREE.BoxGeometry(3000, 2, 7); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#2e2418', roughness: 1 })); m.position.set(ox, hAt(ox, zc - 190) - .4, zc - 190 - 0); scene.add(m); }
+  // 袁营：沙堆为屯，东西连营
+  for (const dx of [-6000, -4800, -3600, -2400, -1600, -800, 0, 800, 1600, 2400, 3600, 4800, 6000]) camp(scene, ox + dx, zy - 120 - Math.abs(dx) * .06, 620, 380, 0, 'yuan', { towerH: 10 });
+  // 土山和高橹
+  const mounds = [-1300, -700, -100, 500, 1100].map(dx => [ox + dx, zy + 230]);
+  scene.add(M.instances(M.mound(36, 20), VC, mounds.map(([x, z]) => [x, hAt(x, z), z, R() * 3])));
+  const towers = [];
+  for (const [x, z] of mounds) { const g = new THREE.Group(); const m = new THREE.Mesh(G('etower', () => M.earthTower(14)), VC); m.castShadow = true; g.add(m); g.position.set(x, hAt(x, z) + 20, z); scene.add(g); towers.push(g); }
+  // 霹雳车：在曹营墙后，按时摆臂，石块砸向高橹；高橹逐一倒塌
+  const trebs = [];
+  mounds.forEach(([mx], i) => {
+    const x = mx + (R() - .5) * 60, z = zc - 260; const base = new THREE.Mesh(G('tbase', M.trebuchetBase), VC); base.position.set(x, hAt(x, z), z); base.rotation.y = PI; base.castShadow = true; scene.add(base);
+    const arm = new THREE.Mesh(G('tarm', M.trebuchetArm), VC); arm.position.set(x, hAt(x, z) + 5.9, z); arm.rotation.y = PI; arm.castShadow = true; scene.add(arm); trebs.push({ arm, ph: i * .7 });
+  });
+  const fallT = mounds.map((_, i) => S30 + 4 + i * 1.6);
+  MOVERS.push(t => {
+    for (const T of trebs) { const u = t < S30 ? 0 : ((t - S30 + T.ph) % 3.2) / 3.2; T.arm.rotation.x = t < S30 || t > S46 ? -.7 : (u < .25 ? -.7 + u / .25 * 2.1 : 1.4 - (u - .25) / .75 * 2.1); }
+    towers.forEach((g, i) => { const u = Math.min(1, Math.max(0, (t - fallT[i]) / 1.5)); g.rotation.z = u * u * 1.3 * (i % 2 ? 1 : -1); g.position.y = hAt(g.position.x, g.position.z) + 20 - u * 8; });
+  });
+  VOLLEYS.push(new Volley(scene, { geo: M.stoneGeo(), mat: new THREE.MeshStandardMaterial({ color: '#6a645a' }), from: trebs.map(T => [T.arm.position.x, T.arm.position.z]), to: mounds, n: 24, t0: S30, t1: S46, h: 120, period: 3.2, spread: 12 }));
+  // 箭雨：从土山高橹射入曹营
+  VOLLEYS.push(new Volley(scene, { from: mounds, to: [[ox - 600, zc - 120], [ox, zc - 100], [ox + 600, zc - 120], [ox - 1200, zc - 60], [ox + 1200, zc - 60]], n: 500, t0: S20, t1: S46, h: 60, period: 3.0, spread: 60 }));
+  const mat = VC;
+  // 土山上的弩手
+  const bowmen = mounds.map(([x, z], i) => new Army(scene, { geo: G('nuyuan', () => M.infantry('nu', 'yuan')), mat, cols: 8, rows: 3, sp: 2.2, yOff: 20, kf: [{ t: S0 - 10, x, z, yaw: 0, st: 'hold' }, { t: S20, x, z, yaw: 0, st: 'melee', spread: .7 }, { t: fallT[i], x, z, yaw: 0, st: 'rout', dir: PI }], hideAfter: fallT[i] + 4 }));
+  // 曹营内蒙盾而行的士卒
+  const shields = new Army(scene, { geo: G('daocao', () => M.infantry('dao', 'cao')), mat, cols: 60, rows: 6, sp: 3.5, loose: 1, kf: [{ t: S0 - 10, x: ox, z: zc - 120, yaw: PI, st: 'hold' }, { t: S20, x: ox, z: zc - 120, yaw: PI, st: 'melee' }, { t: S46, x: ox, z: zc - 120, yaw: PI, st: 'hold' }], cas: [{ t0: S20, t1: S46, frac: .08 }] });
+  // 八月合战：两军在营前交锋，曹军不利退回
+  const caoF = new Army(scene, { geo: G('jicao', () => M.infantry('ji', 'cao')), mat, cols: 70, rows: 8, sp: 1.7, kf: [{ t: S0 - 6, x: ox, z: zc - 240, yaw: PI, st: 'march' }, { t: S0 + 4, x: ox, z: oz - 180, yaw: PI, st: 'melee' }, { t: S0 + 9, x: ox, z: oz - 180, yaw: PI, st: 'march' }, { t: S0 + 14, x: ox, z: zc - 240, yaw: 0, st: 'hold' }], hideAfter: S20, cas: [{ t0: S0 + 4, t1: S0 + 10, frac: .15 }] });
+  const yuanF = new Army(scene, { geo: G('jiyuan', () => M.infantry('ji', 'yuan')), mat, cols: 110, rows: 10, sp: 1.7, kf: [{ t: S0 - 6, x: ox, z: zy + 300, yaw: 0, st: 'march' }, { t: S0 + 4, x: ox, z: oz - 215, yaw: 0, st: 'melee' }, { t: S0 + 12, x: ox, z: oz - 260, yaw: 0, st: 'hold' }, { t: S0 + 16, x: ox, z: zy + 300, yaw: PI, st: 'march' }], hideAfter: S20, cas: [{ t0: S0 + 4, t1: S0 + 10, frac: .08 }] });
+  // 许攸夜奔曹营（第八幕开头）
+  const you = new Army(scene, { geo: G('cmdY', () => M.commander('yuan')), mat, cols: 1, rows: 1, rider: true, hideBefore: true, kf: [{ t: W0 - 2, x: ox + 300, z: zy + 100, yaw: PI, st: 'charge' }, { t: W0 + 6, x: ox + 30, z: zc - 215, yaw: PI, st: 'hold' }], hideAfter: W20 });
+  // 曹操亲率步骑五千出营（打着袁军旗号，人抱束薪），曹洪留守
+  const raid = new Army(scene, { geo: G('carry', () => M.carrier('cao')), mat, cols: 40, rows: 14, sp: 1.8, hideBefore: true, kf: [{ t: W20, x: ox, z: zc - 120, yaw: PI * .8, st: 'hold' }, { t: W20 + 4, x: ox + 200, z: zc - 400, yaw: PI * .8, st: 'march' }, { t: W28, x: ox + 900, z: zc - 1500, yaw: PI * .8, st: 'march' }], hideAfter: W28 + 2 });
+  const hong = new Army(scene, { geo: G('cmdC', () => M.commander('cao')), mat, cols: 1, rows: 1, rider: true, kf: [{ t: S0, x: ox - 20, z: zc - 215, yaw: PI, st: 'hold' }] });
+  // 张郃、高览攻曹洪营，闻琼破而降
+  const he = new Army(scene, { geo: G('jiyuan', () => M.infantry('ji', 'yuan')), mat, cols: 90, rows: 12, sp: 1.7, hideBefore: true, kf: [{ t: C0, x: ox - 200, z: zy + 300, yaw: 0, st: 'march' }, { t: C0 + 9, x: ox - 200, z: zc - 300, yaw: 0, st: 'hold' }, { t: C12, x: ox - 200, z: zc - 300, yaw: 0, st: 'hold' }, { t: C12 + 3, x: ox - 200, z: zc - 320, yaw: PI, st: 'hold', spread: 1.1 }], hideAfter: END });
+  const heC = new Army(scene, { geo: G('cmdY', () => M.commander('yuan')), mat, cols: 1, rows: 1, rider: true, hideBefore: true, kf: [{ t: C0, x: ox - 200, z: zy + 270, yaw: 0, st: 'march' }, { t: C0 + 9, x: ox - 200, z: zc - 330, yaw: 0, st: 'hold' }, { t: C12 + 3, x: ox - 200, z: zc - 330, yaw: PI, st: 'hold' }], hideAfter: END });
+  // 袁军大溃：营中各部向北逃散
+  const routers = [-2000, -1000, 0, 1000, 2000].map(dx => new Army(scene, { geo: G('jiyuan', () => M.infantry('ji', 'yuan')), mat, cols: 50, rows: 8, sp: 1.8, loose: 1.2, hideBefore: true, kf: [{ t: C0, x: ox + dx, z: zy - 20, yaw: 0, st: 'hold' }, { t: C20, x: ox + dx, z: zy - 20, yaw: 0, st: 'rout', dir: PI }], hideAfter: END, cas: [{ t0: C20, t1: C20 + 20, frac: .2 }] }));
+  // 袁营起火
+  const burn = []; for (let i = 0; i < 14; i++) burn.push([ox + (R() - .5) * 4800, 0, zy - 120 + (R() - .5) * 300, C20 + R() * 15]); burn.forEach(b => b[1] = hAt(b[0], b[2]) + 2);
+  emitter(scene, burn, { kind: 'fire', per: 16, h: 9, r: 10, size: 4, life: 1.3, dur: END - C20 + 20 }); emitter(scene, burn.map(b => [b[0], b[1] + 6, b[2], b[3]]), { kind: 'smoke', per: 10, h: 120, r: 30, size: 40, life: 10, dur: END - C20 + 20, color: '#2a2420' });
+  const armies = { raid, you, he: heC, hong };
+  const shots = [
+    { t: S0, x: ox, z: oz - 300, d: 17000, pitch: .78, yaw: -.25 },
+    { t: S0 + 4.5, x: ox, z: oz - 250, d: 4200, pitch: .5, yaw: -.5 },
+    { t: S0 + 8, x: ox + 40, z: oz - 200, d: 220, pitch: .2, yaw: 1.3 },
+    { t: S20, x: ox - 100, z: zc - 150, d: 420, pitch: .32, yaw: -2.8 },
+    { t: S20 + 7, x: ox - 120, z: zc - 120, d: 70, pitch: .2, yaw: -.4 },
+    { t: S30, x: mounds[1][0] + 40, z: zc - 300, d: 160, pitch: .22, yaw: .9 },
+    { t: S30 + 6, x: mounds[1][0], z: mounds[1][1], d: 260, pitch: .28, yaw: 2.6 },
+    { t: S38, x: ox, z: zc - 250, d: 1400, pitch: .4, yaw: -.9 },
+    { t: S46, x: ox + 200, z: zc - 190, d: 260, pitch: .4, yaw: -1.6 },
+    { t: W0, dyn: 'you', d: 120, pitch: .2, yaw: .6 },
+    { t: W0 + 9, x: ox + 20, z: zc - 200, d: 90, pitch: .25, yaw: 2.4 },
+    { t: W20, dyn: 'raid', d: 260, pitch: .3, yaw: -2.2 },
+    { t: C0, x: ox - 200, z: oz - 200, d: 1600, pitch: .38, yaw: -.6 },
+    { t: C0 + 6, dyn: 'he', d: 140, pitch: .18, yaw: .4 },
+    { t: C12, x: ox - 200, z: zc - 310, d: 80, pitch: .22, yaw: 2.6 },
+  ];
+  // 阵线：中远景时在地上画出两军连营的范围
+  const fronts = [
+    { side: 'yuan', name: '袁军连营　东西数十里', pts: [[ox - 6300, zy - 500], [ox - 3000, zy - 300], [ox, zy - 120], [ox + 3000, zy - 300], [ox + 6300, zy - 500]], t0: S0 - 2, t1: C20 },
+    { side: 'cao', name: '曹军分营　依官渡城', pts: [[ox - 2600, zc + 40], [ox, zc + 40], [ox + 2600, zc + 40]], t0: S0 - 2, t1: END },
+  ];
+  return { shots, armies, fronts, tags: [['you', '许攸', 'yuan', W20], ['hong', '曹洪', 'cao'], ['he', '张郃 高览', 'yuan']] };
+}
+
+// ================== 乌巢 ==================
+// 曹瞒传：“袁氏輜重有萬餘乘，在故市、烏巢，屯軍無嚴備……皆用袁軍旗幟，銜枚縛馬口，夜從間道出，人抱束薪……旣至，圍屯，大放火，營中驚亂。”
+export function wuchao(scene, P, A) {
+  const [ox, oz] = proj(P.wuchao.lon, P.wuchao.lat);
+  const T40 = A('wuchao', 40), T50 = A('wuchao', 50), T60 = A('wuchao', 60), END = A('collapse', 0);
+  decal(scene, ox, oz, 5000, x => { fields(x, -2400, -2400, 2400, 2400, (a, b) => Math.abs(a) < 520 && Math.abs(b) < 420); x.fillStyle = 'rgba(110,92,66,.6)'; x.fillRect(-460, -360, 920, 720); road(x, [[0, -2400], [0, -380]], 9); road(x, [[-2400, 600], [-470, 60]], 8); });
+  camp(scene, ox, oz, 900, 700, 0, 'yuan');
+  // 囷：成排的圆形粮仓
+  const gr = []; for (let x = -340; x <= 340; x += 34) for (let z = -260; z <= -60; z += 40) gr.push([ox + x, hAt(ox + x, oz + z), oz + z, 0, .9 + R() * .3]);
+  scene.add(M.instances(M.granary(), VC, gr));
+  // 车：停放的辎车（万余乘，画面示意数百）
+  const ct = []; for (let x = -400; x <= 400; x += 7) for (let z = 40; z <= 300; z += 9) if (R() < .75) ct.push([ox + x + (R() - .5) * 2, hAt(ox + x, oz + z), oz + z, (R() - .5) * .4]);
+  scene.add(M.instances(M.cart(), VC, ct));
+  scatterTrees(scene, ox, oz, 2200, 160, (x, z) => Math.abs(x) < 520 && Math.abs(z) < 420);
+  const mat = VC;
+  // 淳于琼部：见曹兵少，出营列阵，被急击退保营
+  const qk = [{ t: T40 - 20, x: ox, z: oz - 200, yaw: PI, st: 'hold' }, { t: T40, x: ox, z: oz + 0, yaw: PI, st: 'march' }, { t: T40 + 4, x: ox - 30, z: oz + 420, yaw: PI, st: 'hold' }, { t: T40 + 6, x: ox - 30, z: oz + 420, yaw: PI, st: 'melee' }, { t: T40 + 9, x: ox - 30, z: oz + 400, yaw: PI, st: 'march' }, { t: T40 + 13, x: ox, z: oz + 100, yaw: 0, st: 'melee' }, { t: T60 + 4, x: ox, z: oz + 100, yaw: 0, st: 'rout', dir: PI }];
+  const qiong = new Army(scene, { geo: G('jiyuan', () => M.infantry('ji', 'yuan')), mat, cols: 70, rows: 12, sp: 1.7, kf: qk, cas: [{ t0: T40 + 6, t1: T60 + 10, frac: .45 }] });
+  const qiongC = new Army(scene, { geo: G('cmdY', () => M.commander('yuan')), mat, cols: 1, rows: 1, rider: true, kf: qk.map(k => ({ ...k, z: k.z - 25 })), cas: [{ t0: T60 + 6, t1: T60 + 6, frac: 1 }] });
+  // 曹军：打袁军旗号，抱薪而来，天明到达，围屯放火
+  const ck = [{ t: T40 - 8, x: ox - 300, z: oz + 1500, yaw: PI * .9, st: 'march' }, { t: T40 + 4, x: ox - 40, z: oz + 520, yaw: PI, st: 'hold' }, { t: T40 + 6, x: ox - 40, z: oz + 470, yaw: PI, st: 'melee' }, { t: T40 + 13, x: ox, z: oz + 200, yaw: PI, st: 'melee', spread: 1.6 }];
+  const raid = new Army(scene, { geo: G('carry', () => M.carrier('cao')), mat, cols: 60, rows: 12, sp: 1.8, kf: ck, cas: [{ t0: T40 + 6, t1: T60 + 10, frac: .06 }] });
+  const caoC = new Army(scene, { geo: G('cmdC', () => M.commander('cao')), mat, cols: 1, rows: 1, rider: true, kf: ck.map(k => ({ ...k, z: k.z + 40 })) });
+  // 用袁军旗号：曹军队中打的是袁军的黄旗
+  for (let i = 0; i < 8; i++) { const f = M.jing('yuan', 7); scene.add(f); const lx = (i - 3.5) * 14; MOVERS.push(t => { const [x, z, y] = raid.center(t); f.position.set(x + lx, hAt(x + lx, z + 12), z + 12); f.rotation.y = y; f.visible = raid.mesh.visible; }); }
+  // 袁军援骑：从西面赶来，在曹军背后
+  const relief = new Army(scene, { geo: G('ridyuan', () => M.rider('yuan')), mat, cols: 24, rows: 8, sp: 2.8, rider: true, hideBefore: true, kf: [{ t: T50 - 2, x: ox - 2600, z: oz + 700, yaw: PI / 2, st: 'charge' }, { t: T50 + 10, x: ox - 520, z: oz + 520, yaw: PI / 2, st: 'melee' }, { t: T60 + 6, x: ox - 520, z: oz + 520, yaw: PI / 2, st: 'rout', dir: -PI / 2 }], cas: [{ t0: T50 + 10, t1: T60 + 8, frac: .35 }] });
+  // 大火：粮仓和车辆依次燃起
+  const fire = gr.map(g => [g[0], g[1] + 4, g[2], T50 + 6 + R() * 12]).concat(ct.filter((_, i) => i % 6 === 0).map(c => [c[0], c[1] + 1.5, c[2], T50 + 4 + R() * 10]));
+  emitter(scene, fire, { kind: 'fire', per: 10, h: 11, r: 5, size: 4.5, life: 1.2, dur: END - T50 + 30 });
+  emitter(scene, fire.filter((_, i) => i % 2 === 0).map(f => [f[0], f[1] + 8, f[2], f[3]]), { kind: 'smoke', per: 8, h: 160, r: 30, size: 45, life: 11, dur: END - T50 + 30, color: '#1e1a16' });
+  for (let i = 0; i < 6; i++) fireLight(scene, ox + (i - 2.5) * 140, hAt(ox, oz) + 25, oz - 150 + (i % 2) * 260, T50 + 8 + i * 1.5, 2.5e5, 900);
+  const armies = { raid, qiong: qiongC, relief, cao: caoC };
+  const shots = [
+    { t: T40, x: ox, z: oz + 300, d: 1300, pitch: .35, yaw: .3 },
+    { t: T40 + 5, x: ox - 40, z: oz + 470, d: 160, pitch: .2, yaw: 1.6 },
+    { t: T50, dyn: 'relief', d: 200, pitch: .2, yaw: -2.0 },
+    { t: T50 + 7, x: ox - 200, z: oz + 360, d: 600, pitch: .3, yaw: -1.0 },
+    { t: T60, x: ox, z: oz - 150, d: 380, pitch: .3, yaw: .4 },
+    { t: T60 + 8, x: ox, z: oz, d: 1500, pitch: .4, yaw: -.4 },
+  ];
+  return { shots, armies, tags: [['qiong', '淳于琼', 'yuan', T60 + 6], ['cao', '曹操', 'cao']] };
 }
