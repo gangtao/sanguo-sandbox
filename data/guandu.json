@@ -62,15 +62,15 @@
   },
   "baima": {
    "name": "白马",
-   "lon": 114.68,
-   "lat": 35.55,
+   "lon": 114.67,
+   "lat": 35.585,
    "side": "cao",
    "level": "推测"
   },
   "liyang": {
    "name": "黎阳",
-   "lon": 114.55,
-   "lat": 35.67,
+   "lon": 114.56,
+   "lat": 35.665,
    "side": "yuan",
    "level": "推测"
   },
@@ -132,6 +132,30 @@
    "side": null,
    "level": "推测",
    "offmap": "south"
+  },
+  "xingyang": {
+   "name": "荥阳",
+   "lon": 113.38,
+   "lat": 34.79,
+   "side": null,
+   "level": "推测",
+   "minor": true
+  },
+  "zhongmu": {
+   "name": "中牟",
+   "lon": 113.98,
+   "lat": 34.72,
+   "side": null,
+   "level": "推测",
+   "minor": true
+  },
+  "suanzao": {
+   "name": "酸枣",
+   "lon": 114.33,
+   "lat": 35.2,
+   "side": null,
+   "level": "推测",
+   "minor": true
   }
  },
  "forces": {
@@ -456,7 +480,8 @@
      "text": "白马城被围约两个月。城防、攻城器械、营帐样式据汉代考古资料复原。",
      "src": null,
      "quote": null,
-     "level": "推想"
+     "level": "推想",
+     "hold": 20
     }
    ]
   },
@@ -550,7 +575,8 @@
        "type": "battle",
        "at": "baima"
       }
-     ]
+     ],
+     "hold": 22
     },
     {
      "t": 44,
