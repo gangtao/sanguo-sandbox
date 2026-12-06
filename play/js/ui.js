@@ -57,7 +57,8 @@ export function layoutMarks() {
   for (const d of dl) { d.style.visibility = ''; const r = d.getBoundingClientRect(); if (r.left < end + 4) d.style.visibility = 'hidden'; else end = r.right; }
 }
 
-let lastBeat = null, lastAct = null;
+let lastBeat = null, lastAct = null, lastSeal = null;
+const SEAL = { spring: ['春', '#5f9a6a'], summer: ['夏', '#2f8a6a'], autumn: ['秋', '#b9772a'], winter: ['冬', '#6f8fb0'], cold: ['冬', '#7f8f9a'] }, TOD = { dawn: ['晨', '#c58a6a'], dusk: ['昏', '#c9742a'], night: ['夜', '#3a4a78'] };
 export function updateHUD(t, playing, speed, manual) {
   const a = actAt(t), lead = t < a.beats[0].t0;
   let b = a.beats[0]; for (const x of a.beats) if (x.t0 <= t) b = x;
@@ -66,7 +67,10 @@ export function updateHUD(t, playing, speed, manual) {
     lastBeat = key; $('subt').textContent = lead ? '' : b.text;
     $('quote').textContent = lead || !b.quote ? '' : `“${b.quote}”`; $('src').textContent = lead || !b.quote ? '' : b.src;
   }
-  if (a !== lastAct) { lastAct = a; $('tag').innerHTML = ''; el('b', '', $('tag'), a.title); el('span', '', $('tag'), a.date); $('ctitle').textContent = a.title; $('cdate').textContent = a.date; $('ccause').textContent = a.cause; }
+  if (a !== lastAct) { lastAct = a; $('tag').innerHTML = ''; el('b', '', $('tag'), a.title); el('span', '', $('tag'), a.date); UI.seal = el('i', '', $('tag')); UI.seal.id = 'season'; UI.tod = el('i', 'tod', $('tag')); lastSeal = null; $('ctitle').textContent = a.title; $('cdate').textContent = a.date; $('ccause').textContent = a.cause; }
+  // 季节和时辰的小印：春夏秋冬；晨、昏、夜
+  const sb = lead ? a.beats[0] : b, sk = sb.season + sb.light;
+  if (sk !== lastSeal) { lastSeal = sk; const se = SEAL[sb.season] || SEAL.autumn, td = TOD[sb.light]; UI.seal.textContent = se[0]; UI.seal.style.setProperty('--sc', se[1]); UI.tod.textContent = td ? td[0] : ''; UI.tod.style.display = td ? '' : 'none'; if (td) UI.tod.style.setProperty('--sc', td[1]); }
   const dt = t - a.start, co = sst(0, 0.5, dt) * (1 - sst(2.7, 3.3, dt));
   $('labels').style.opacity = (1 - 0.88 * co).toFixed(2); // 段落题卡出现时，地名和兵牌让开
   $('card').style.opacity = co.toFixed(3); $('card').style.visibility = co > 0.01 ? 'visible' : 'hidden';
@@ -120,7 +124,7 @@ export function layoutLabels(act, stage, t, snap) {
     if (L.hot !== hot) { L.hot = hot; L.e.classList.toggle('slim', !hot); L.w = 0; }
     const foeAt = pl && pl.side && (pl.side === 'cao') !== (st.side === 'cao');
     const note = st.note === undefined ? '兵数史书未载' : st.note;
-    const txt = '';  // 用户 12-06：标签不写兵数，只写主将名；兵力和出处放在悬停提示里
+    const txt = hot ? (st.act || st.status || '') : '';  // 牌子只写主将名；正在行动的再加一句“去做什么”。兵力和出处放在悬停提示里
     if (txt !== L.txt || note !== L.note || L.side !== st.side) { L.txt = txt; L.note = note; L.side = st.side; L.e.lastChild.textContent = txt; L.e.lastChild.style.display = txt ? '' : 'none'; L.e.title = T.o.name + (note ? '　' + note : ''); L.e.style.setProperty('--c', SIDECSS[st.side]); L.w = 0; }
     if (!L.w) measure(L);
     const b = T.box, cx = T.scr.x, w = L.w, h = L.h, yb = Math.max(T.ringY, b.y1) + 2, cy = (b.y0 + b.y1) / 2;

@@ -648,7 +648,7 @@
    "title": "曹操南下",
    "date": "建安十三年（208）七月至九月",
    "seg": "十三年秋",
-   "light": "overcast",
+   "light": "sunny",
    "cause": "曹操平定了北方，回过头来，把矛头指向南边的荆州。",
    "beats": [
     {
@@ -683,7 +683,9 @@
        "id": "cao_main",
        "to": "fan",
        "stop": 0.4,
-       "delay": 0.5
+       "delay": 0.5,
+       "tag": "大军南下",
+       "then": "刘琮迎降"
       },
       {
        "id": "liucong",
@@ -692,14 +694,15 @@
       }
      ]
     }
-   ]
+   ],
+   "season": "autumn"
   },
   {
    "id": "changban",
    "title": "长坂",
    "date": "建安十三年九月",
    "seg": "九月",
-   "light": "overcast",
+   "light": "day",
    "cause": "刘琮投降，没敢告诉刘备。等刘备发觉，曹军已经近在眼前，他只能往南跑。",
    "beats": [
     {
@@ -712,7 +715,8 @@
        "id": "liubei",
        "to": "xiangyang",
        "stop": 0.8,
-       "cross": true
+       "cross": true,
+       "tag": "弃樊城南撤"
       }
      ]
     },
@@ -731,7 +735,8 @@
        "id": "liubei",
        "to": "changban",
        "slow": true,
-       "stop": 0.82
+       "stop": 0.82,
+       "tag": "带百姓南撤"
       },
       {
        "id": "guanyu",
@@ -743,7 +748,8 @@
        "river": "han",
        "slow": true,
        "stop": 0.55,
-       "delay": 1
+       "delay": 1,
+       "tag": "走汉水 约会江陵"
       }
      ]
     },
@@ -767,14 +773,16 @@
        "to": "xiakou",
        "river": "jiang",
        "boat": true,
-       "delay": 0.6
+       "delay": 0.6,
+       "tag": "吊丧 探虚实"
       },
       {
        "id": "lusu",
        "to": "hanjin",
        "boat": false,
        "fast": true,
-       "stop": 0.6
+       "stop": 0.6,
+       "tag": "兼程迎刘备"
       }
      ]
     },
@@ -788,7 +796,8 @@
        "id": "cao_main",
        "to": "xiangyang",
        "fast": true,
-       "cross": true
+       "cross": true,
+       "tag": "轻装急进"
       },
       {
        "id": "liucong",
@@ -810,7 +819,8 @@
        "id": "cao_main",
        "to": "changban",
        "fast": true,
-       "stop": 0.93
+       "stop": 0.93,
+       "tag": "五千精骑急追"
       }
      ],
      "fx": [
@@ -820,7 +830,8 @@
        "delay": 9,
        "dur": 6
       }
-     ]
+     ],
+     "light": "dusk"
     },
     {
      "text": "曹军骑兵冲进人群。刘备丢下妻子儿女，和诸葛亮、张飞、赵云等几十个人骑马逃走，跟着他的百姓和车辆大都落到曹军手里。",
@@ -843,27 +854,32 @@
        "id": "liubei",
        "to": "cb_east",
        "fast": true,
-       "delay": 1.5
+       "delay": 1.5,
+       "tag": "数十骑逃走"
       }
-     ]
+     ],
+     "light": "dawn"
     },
     {
      "text": "乱军里，赵云怀里抱着刘备的幼子，一路护着甘夫人，把母子二人都救了出来。这个孩子，就是后来的后主刘禅。",
      "src": "zhaoyun",
      "quote": "雲身抱弱子，即後主也，保護甘夫人，即後主母也，皆得免難",
-     "hold": 11
+     "hold": 11,
+     "light": "dawn"
     },
     {
      "text": "张飞带二十个骑兵断后。他守在河边，拆了桥，瞪着眼、横着矛大喊：“我就是张益德，过来决一死战！”曹军没有一个敢上前。",
      "src": "zhangfei",
      "quote": "飛據水斷橋，瞋目橫矛曰：「身是張益德也，可來共決死！」敵皆無敢近者",
-     "hold": 13
+     "hold": 13,
+     "light": "dawn"
     },
     {
      "text": "就在当阳长坂，鲁肃赶到了。他转达孙权的意思，劝刘备和江东联手。刘备非常高兴。",
      "src": "lusu",
      "quote": "到當陽長阪，與備會，宣騰權旨，及陳江東強固，勸備與權並力。備甚歡悅",
-     "map": "field:cb_east"
+     "map": "field:cb_east",
+     "light": "day"
     },
     {
      "text": "刘备斜插向东，赶到汉津渡口，正好接上关羽的船队。过了汉水，又遇到刘表的长子、江夏太守刘琦带着一万多人来接应，大家一起到了夏口。",
@@ -874,7 +890,8 @@
       {
        "id": "liubei",
        "to": "hanjin",
-       "fast": true
+       "fast": true,
+       "tag": "斜趋汉津"
       },
       {
        "id": "lusu",
@@ -886,14 +903,16 @@
        "id": "guanyu",
        "to": "w_hanjin",
        "river": "han",
-       "fast": true
+       "fast": true,
+       "tag": "船队接应"
       },
       {
        "id": "liuqi",
        "to": "w_hanmid",
        "river": "han",
        "boat": true,
-       "delay": 1
+       "delay": 1,
+       "tag": "带万人接应"
       },
       {
        "id": "lusu",
@@ -905,13 +924,15 @@
        "to": "xiakou",
        "river": "han",
        "boat": true,
-       "delay": 5
+       "delay": 5,
+       "tag": "同往夏口"
       },
       {
        "id": "guanyu",
        "to": "w_xiakou",
        "river": "han",
-       "delay": 5.4
+       "delay": 5.4,
+       "tag": "同往夏口"
       },
       {
        "id": "liuqi",
@@ -945,7 +966,9 @@
      "moves": [
       {
        "id": "cao_main",
-       "to": "jiangling"
+       "to": "jiangling",
+       "tag": "南下取江陵",
+       "then": "得荆州水军"
       },
       {
        "id": "cao_main",
@@ -955,14 +978,15 @@
       }
      ]
     }
-   ]
+   ],
+   "season": "autumn"
   },
   {
    "id": "alliance",
    "title": "孙刘联手",
    "date": "建安十三年冬",
    "seg": "冬",
-   "light": "overcast",
+   "light": "day",
    "cause": "曹操拿下荆州，下一个就是江东。是打还是降，孙权得拿个主意。",
    "beats": [
     {
@@ -979,7 +1003,8 @@
        "id": "zhugeliang",
        "to": "w_chaisang",
        "river": "jiang",
-       "delay": 1.2
+       "delay": 1.2,
+       "tag": "出使求援"
       },
       {
        "id": "zhugeliang",
@@ -1023,7 +1048,8 @@
      "text": "孙权拔出刀，一刀砍在面前的桌案上：“谁再敢说迎接曹操，就和这张桌子一样！”",
      "src": "jb_zhouyu",
      "quote": "權拔刀斫前奏案曰：「諸將吏敢復有言當迎操者，與此案同！」",
-     "hold": 10
+     "hold": 10,
+     "light": "dusk"
     },
     {
      "text": "孙权派周瑜、程普做左右都督，鲁肃帮着出谋划策，带三万水军逆江而上，去和刘备会合。",
@@ -1040,18 +1066,21 @@
        "to": "w_fankou",
        "river": "jiang",
        "stop": 0.55,
-       "delay": 1
+       "delay": 1,
+       "tag": "三万水军西上"
       }
-     ]
+     ],
+     "light": "day"
     }
-   ]
+   ],
+   "season": "cold"
   },
   {
    "id": "meet",
    "title": "相遇赤壁",
    "date": "建安十三年冬",
    "seg": "冬",
-   "light": "overcast",
+   "light": "day",
    "cause": "周瑜的船队逆江而上，曹操的船队顺江而下，两边在赤壁迎头撞上。",
    "beats": [
     {
@@ -1064,7 +1093,8 @@
        "id": "liubei",
        "to": "fankou",
        "river": "jiang",
-       "boat": true
+       "boat": true,
+       "tag": "移驻樊口"
       },
       {
        "id": "liubei",
@@ -1075,7 +1105,8 @@
        "id": "zhouyu",
        "to": "w_fankou",
        "river": "jiang",
-       "delay": 3
+       "delay": 3,
+       "tag": "来会刘备"
       }
      ]
     },
@@ -1097,7 +1128,8 @@
        "to": "baqiu",
        "river": "jiang",
        "boat": true,
-       "slow": true
+       "slow": true,
+       "tag": "顺江东下"
       }
      ]
     },
@@ -1111,7 +1143,8 @@
        "id": "zhouyu",
        "to": "w_down",
        "river": "jiang",
-       "slow": true
+       "slow": true,
+       "tag": "逆江迎敌"
       },
       {
        "id": "liubei",
@@ -1120,19 +1153,22 @@
        "boat": true,
        "slow": true,
        "delay": 1.2,
-       "stop": 0.86
+       "stop": 0.86,
+       "tag": "随周瑜西进"
       },
       {
        "id": "cao_main",
        "to": "w_mid",
        "river": "jiang",
-       "delay": 6
+       "delay": 6,
+       "tag": "顺流东下"
       },
       {
        "id": "zhouyu",
        "to": "w_chibi",
        "river": "jiang",
-       "delay": 9.2
+       "delay": 9.2,
+       "tag": "赤壁遇敌"
       },
       {
        "id": "liubei",
@@ -1157,7 +1193,9 @@
        "id": "cao_main",
        "to": "wulin",
        "delay": 5,
-       "fast": true
+       "fast": true,
+       "tag": "初战不利 退江北",
+       "then": "乌林扎营"
       },
       {
        "id": "cao_main",
@@ -1167,7 +1205,8 @@
       {
        "id": "cao_fleet",
        "at": "w_wulin",
-       "delay": 9
+       "delay": 9,
+       "tag": "战船首尾相接"
       }
      ],
      "fx": [
@@ -1179,14 +1218,15 @@
       }
      ]
     }
-   ]
+   ],
+   "season": "cold"
   },
   {
    "id": "plan",
    "title": "黄盖献计",
    "date": "建安十三年冬",
    "seg": "冬",
-   "light": "overcast",
+   "light": "night",
    "cause": "曹军人多，耗下去对周瑜不利。老将黄盖想出了一个办法。",
    "beats": [
     {
@@ -1215,28 +1255,32 @@
       {
        "id": "xinshi",
        "to": "w_wulin",
-       "delay": 0.8
+       "delay": 0.8,
+       "tag": "送诈降书"
       },
       {
        "id": "xinshi",
        "to": "w_chibi",
-       "delay": 9
+       "delay": 9,
+       "tag": "回报"
       },
       {
        "id": "xinshi",
        "gone": true,
        "delay": 15.2
       }
-     ]
+     ],
+     "light": "day"
     }
-   ]
+   ],
+   "season": "cold"
   },
   {
    "id": "fire",
    "title": "火烧乌林",
    "date": "建安十三年冬",
    "seg": "冬",
-   "light": "harsh",
+   "light": "dusk",
    "cause": "诈降的信送到了，火船也备好了。到了约定的那天，江上刮起了大风。",
    "beats": [
     {
@@ -1253,16 +1297,19 @@
        "id": "huanggai",
        "to": "w_wulin",
        "stop": 0.45,
-       "delay": 1.5
+       "delay": 1.5,
+       "tag": "十船在前 举帆"
       }
-     ]
+     ],
+     "wind": -1.2
     },
     {
      "text": "黄盖让士兵齐声大喊：“投降了！”曹军的官兵都跑出营来，伸长了脖子看，指指点点地说：黄盖来投降了。",
      "src": "zhouyu",
      "quote": "曹公軍吏士皆延頸觀望，指言蓋降",
      "map": "field:w_wulin",
-     "hold": 11
+     "hold": 11,
+     "wind": -1.2
     },
     {
      "text": "离曹军还有二里多，各船同时点火。火大风猛，火船像箭一样扎进曹军的船阵。",
@@ -1273,7 +1320,8 @@
       {
        "id": "huanggai",
        "to": "w_wulin",
-       "fast": true
+       "fast": true,
+       "tag": "点火冲阵"
       },
       {
        "id": "huanggai",
@@ -1288,7 +1336,8 @@
        "big": true,
        "delay": 4
       }
-     ]
+     ],
+     "wind": -1.2
     },
     {
      "text": "曹军的船头尾相连，一条接一条烧了起来。大火又烧上岸，营寨也着了。转眼间浓烟烈火遮住了天，烧死、淹死的人和马不计其数。",
@@ -1309,7 +1358,9 @@
        "big": true,
        "delay": 3
       }
-     ]
+     ],
+     "light": "night",
+     "wind": -1.2
     },
     {
      "text": "周瑜带着精兵紧跟在后面，战鼓擂得震天响，一路杀过来。曹军全线崩溃。",
@@ -1320,24 +1371,30 @@
       {
        "id": "zhouyu",
        "to": "w_wulin",
-       "fast": true
+       "fast": true,
+       "tag": "擂鼓跟进"
       }
-     ]
+     ],
+     "light": "night",
+     "wind": -1.2
     },
     {
      "text": "混战里，黄盖中箭掉进冰冷的江水。吴军把他捞上来，没认出是谁，扔在厕所里的床上。黄盖拼力喊了一声韩当。韩当听出来了：“是公覆的声音！”流着泪给他换下湿衣服，才保住了命。",
      "src": "wushu",
      "quote": "蓋爲流矢所中，時寒墮水，爲吳軍人所得，不知其蓋也，置廁牀中。蓋自彊以一聲呼韓當",
-     "hold": 15
+     "hold": 15,
+     "light": "night",
+     "wind": -1.2
     }
-   ]
+   ],
+   "season": "cold"
   },
   {
    "id": "huarong",
    "title": "华容道",
    "date": "建安十三年冬",
    "seg": "冬",
-   "light": "overcast",
+   "light": "day",
    "cause": "船烧光了。曹操只能丢下水路，带着残兵从陆上往江陵退。",
    "beats": [
     {
@@ -1356,22 +1413,27 @@
        "to": "huarong",
        "rout": true,
        "slow": true,
-       "stop": 0.9
+       "stop": 0.9,
+       "tag": "烧船步行败退"
       }
-     ]
+     ],
+     "light": "dawn",
+     "wind": -0.8
     },
     {
      "text": "曹操下令，让瘦弱的士兵背草来填路，骑兵才勉强过得去。那些背草的士兵被人马踩倒，陷在泥里，死了很多。",
      "src": "shanyang",
      "quote": "悉使羸兵負草填之，騎乃得過。羸兵爲人馬所蹈藉，陷泥中，死者甚衆",
      "map": "field:huarong",
-     "hold": 13
+     "hold": 13,
+     "wind": -0.8
     },
     {
      "text": "好不容易走出来，曹操反倒高兴起来。将领们问他，他说：“刘备算得上是我的对手，只是计谋慢了一步。他要是早点在这里放火，我们一个也活不了。”",
      "src": "shanyang",
      "quote": "劉備，吾儔也。但得計少晚；向使早放火，吾徒無類矣",
-     "hold": 13
+     "hold": 13,
+     "wind": -0.8
     },
     {
      "text": "刘备随后赶到，也放了一把火，可曹操已经走远了。",
@@ -1384,14 +1446,16 @@
        "to": "jiangling",
        "via": [
         "huarong"
-       ]
+       ],
+       "tag": "退往江陵"
       },
       {
        "id": "liubei",
        "to": "huarong",
        "cross": true,
        "stop": 0.86,
-       "delay": 1.5
+       "delay": 1.5,
+       "tag": "追到华容"
       }
      ],
      "fx": [
@@ -1412,29 +1476,34 @@
       {
        "id": "zhouyu",
        "to": "w_jl",
-       "river": "jiang"
+       "river": "jiang",
+       "tag": "水路追到南郡"
       },
       {
        "id": "liubei",
        "to": "gongan",
        "stop": 0.9,
        "delay": 0.8,
-       "cross": true
+       "cross": true,
+       "tag": "陆路追击"
       },
       {
        "id": "caoren",
        "at": "jiangling",
-       "delay": 3
+       "delay": 3,
+       "tag": "留守江陵"
       },
       {
        "id": "cao_main",
        "to": "xiangyang",
-       "delay": 6
+       "delay": 6,
+       "tag": "北还"
       },
       {
        "id": "yuejin",
        "at": "xiangyang",
-       "delay": 11.5
+       "delay": 11.5,
+       "tag": "守襄阳"
       },
       {
        "id": "cao_main",
@@ -1449,14 +1518,15 @@
       }
      ]
     }
-   ]
+   ],
+   "season": "cold"
   },
   {
    "id": "jiangling",
    "title": "争夺江陵",
    "date": "建安十三年冬至十四年（209）",
    "seg": "十三年冬至十四年",
-   "light": "overcast",
+   "light": "day",
    "cause": "曹操走了，江陵还在曹仁手里。周瑜要把它拿下来。",
    "beats": [
     {
@@ -1492,14 +1562,16 @@
        "id": "ganning",
        "to": "w_yiling",
        "river": "jiang",
-       "delay": 0.6
+       "delay": 0.6,
+       "tag": "西取夷陵"
       },
       {
        "id": "ganning",
        "to": "yiling",
        "fast": true,
        "boat": false,
-       "delay": 6.8
+       "delay": 6.8,
+       "tag": "占城"
       },
       {
        "id": "caoren_d",
@@ -1510,7 +1582,9 @@
        "id": "caoren_d",
        "to": "yiling",
        "stop": 0.9,
-       "delay": 8.6
+       "delay": 8.6,
+       "tag": "围甘宁",
+       "then": "围城"
       }
      ],
      "fx": [
@@ -1520,7 +1594,8 @@
        "delay": 15,
        "dur": 5
       }
-     ]
+     ],
+     "season": "spring"
     },
     {
      "text": "曹军搭起高楼，往城里射箭，箭像下雨一样。士兵们都害怕，只有甘宁照常说说笑笑。",
@@ -1534,7 +1609,8 @@
        "delay": 0.5,
        "dur": 9
       }
-     ]
+     ],
+     "season": "spring"
     },
     {
      "text": "甘宁派人求救。将领们都说兵少、分不开。吕蒙说：“留下凌统守营，我和您去救，凌统撑十天没问题。”周瑜赶到夷陵，当天就打了胜仗。曹军连夜逃走，还丢下三百匹马。",
@@ -1544,20 +1620,23 @@
      "moves": [
       {
        "id": "lingtong",
-       "at": "w_jl"
+       "at": "w_jl",
+       "tag": "留守大营"
       },
       {
        "id": "zhouyu",
        "to": "w_yiling",
        "river": "jiang",
-       "delay": 1.5
+       "delay": 1.5,
+       "tag": "救甘宁"
       },
       {
        "id": "caoren_d",
        "to": "jiangling",
        "rout": true,
        "delay": 8.5,
-       "fast": true
+       "fast": true,
+       "tag": "败退"
       },
       {
        "id": "caoren_d",
@@ -1568,7 +1647,8 @@
        "id": "zhouyu",
        "to": "w_jl",
        "river": "jiang",
-       "delay": 10
+       "delay": 10,
+       "tag": "回师江陵"
       },
       {
        "id": "ganning",
@@ -1595,7 +1675,8 @@
        "delay": 6.5,
        "dur": 3.5
       }
-     ]
+     ],
+     "season": "spring"
     },
     {
      "text": "周瑜回师渡到北岸，和曹仁约好日子决战。他亲自骑马冲阵，被一支流箭射中右肋，伤得很重，只好退回营里。",
@@ -1608,15 +1689,18 @@
        "id": "zhouyu",
        "to": "jl_n",
        "boat": false,
-       "fast": true
+       "fast": true,
+       "tag": "渡江决战"
       }
-     ]
+     ],
+     "season": "summer"
     },
     {
      "text": "曹仁听说周瑜卧床不起，带兵到阵前叫战。周瑜硬撑着爬起来，到各营巡视，给将士们鼓劲。曹仁见了，只好收兵。",
      "src": "zhouyu",
      "quote": "後仁聞瑜臥未起，勒兵就陳。瑜乃自興，案行軍營，激揚吏士，仁由是遂退",
-     "hold": 13
+     "hold": 13,
+     "season": "summer"
     },
     {
      "text": "两军对峙了一年多，死伤都很重。关羽又在北边截断了曹仁的退路。建安十四年，曹仁终于弃城北走。",
@@ -1633,13 +1717,15 @@
        "to": "jl_north",
        "delay": 0.5,
        "fast": true,
-       "cross": true
+       "cross": true,
+       "tag": "绝北道"
       },
       {
        "id": "caoren",
        "to": "xiangyang",
        "delay": 7,
-       "rout": true
+       "rout": true,
+       "tag": "弃城北走"
       },
       {
        "id": "guanyu",
@@ -1653,16 +1739,18 @@
        "gone": true,
        "delay": 13
       }
-     ]
+     ],
+     "season": "autumn"
     }
-   ]
+   ],
+   "season": "cold"
   },
   {
    "id": "epilogue",
    "title": "鼎足之势",
    "date": "建安十四年（209）",
    "seg": "十四年",
-   "light": "harsh",
+   "light": "sunny",
    "cause": "一把火，烧掉了曹操一口气统一天下的机会。",
    "beats": [
     {
@@ -1673,12 +1761,14 @@
      "moves": [
       {
        "id": "zhouyu",
-       "to": "jiangling"
+       "to": "jiangling",
+       "tag": "进驻江陵"
       },
       {
        "id": "liubei",
        "to": "gongan",
-       "fast": true
+       "fast": true,
+       "tag": "屯公安"
       },
       {
        "id": "liubei",
@@ -1710,7 +1800,8 @@
       }
      ]
     }
-   ]
+   ],
+   "season": "autumn"
   }
  ],
  "stages": [
@@ -1728,7 +1819,10 @@
    "b0": 1,
    "b1": 6,
    "place": "chaisang",
-   "cz": -1.2
+   "cz": -1.2,
+   "shake": [
+    5.42
+   ]
   },
   {
    "id": "fankou",
@@ -1752,7 +1846,11 @@
    "b0": 1,
    "b1": 5,
    "place": "w_wulin",
-   "cz": -2.0
+   "cz": -2.0,
+   "shake": [
+    2.36,
+    3.5
+   ]
   },
   {
    "id": "huarong",

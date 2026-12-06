@@ -57,7 +57,7 @@ export function outlineMat(w, color = 0x2a2420) {
 }
 export const OUT_THIN = outlineMat(0.022), OUT_MID = outlineMat(0.035, 0x3a3430);
 export function mk(geo, out = OUT_THIN, mat = MAT) {
-  const m = new THREE.Mesh(geo, mat);
+  const m = new THREE.Mesh(geo, mat); m.castShadow = true;
   if (out) { const o = new THREE.Mesh(geo, out); o.matrixAutoUpdate = false; m.add(o); }
   return m;
 }
@@ -126,7 +126,7 @@ function partsFor(key, sp) {
   // 头
   const h = new B();
   h.sph(skin, 0.46, 0, 0.42, 0, 1.04, 0.96, 0.98);
-  h.sph(INK, 0.055, 0.165, 0.43, 0.425, 1, 1.3, 0.45).sph(INK, 0.055, -0.165, 0.43, 0.425, 1, 1.3, 0.45);
+  if (sp.lite) h.sph(INK, 0.055, 0.165, 0.43, 0.425, 1, 1.3, 0.45).sph(INK, 0.055, -0.165, 0.43, 0.425, 1, 1.3, 0.45); // 主将的眼睛、嘴另做，会眨眼、会张嘴
   h.sph(0xe8907c, 0.075, 0.3, 0.3, 0.335, 1, 0.7, 0.4).sph(0xe8907c, 0.075, -0.3, 0.3, 0.335, 1, 0.7, 0.4);
   h.sph(sp.nose || 0xb5604a, sp.nose ? 0.06 : 0.03, 0, sp.nose ? 0.33 : 0.27, 0.455, 1.4, 0.7, 0.6);
   if (sp.brow === 'angry') h.box(INK, 0.17, 0.04, 0.03, 0.16, 0.565, 0.41, [0, 0, 0.5]).box(INK, 0.17, 0.04, 0.03, -0.16, 0.565, 0.41, [0, 0, -0.5]);
@@ -166,7 +166,11 @@ function partsFor(key, sp) {
     append(m, tg, 0, 0, 0); append(m, hg, 0, 0.54, 0); append(m, ag, -0.3 * f, 0.48, 0, -0.22);
     const ar = arm(1); if (sp.wp) append(ar, weaponGeo(sp.wp, sp.wpc), 0, -0.37, 0);
     r = { lite: true, body: m.geo(), armR: ar.geo(), leg: leg.geo(), f };
-  } else r = { head: h.geo(), torso: t.geo(), armL: arm(-1, sp.shield).geo(), armR: arm(1).geo(), leg: leg.geo(), f };
+  } else {
+    const ey = new B(); for (const sx of [1, -1]) ey.sph(INK, 0.055, sx * 0.165, 0, 0.425, 1, 1.3, 0.45).sph(0xfffdf6, 0.017, sx * 0.165 + 0.016, 0.03, 0.452, 1, 1, 0.5);
+    const mo = new B(); mo.sph(0x7a2a22, 1, 0, 0, 0, 0.06, 0.012, 0.02);
+    r = { head: h.geo(), eyes: ey.geo(), mouth: mo.geo(), torso: t.geo(), armL: arm(-1, sp.shield).geo(), armR: arm(1).geo(), leg: leg.geo(), f };
+  }
   return geoCache['fig_' + key] = r;
 }
 function append(b, g, x, y, z, rz = 0) {
@@ -194,6 +198,9 @@ export function makeFigure(key, over) {
   if (P.lite) { upper.add(mk(P.body)); o.head = new THREE.Object3D(); o.armL = new THREE.Object3D(); }
   else {
     upper.add(mk(P.torso)); o.head = grp(0, 0.54, upper); o.head.add(mk(P.head));
+    o.eyes = mk(P.eyes, null); o.eyes.position.y = 0.43; o.eyes.castShadow = false; o.head.add(o.eyes);
+    const bz = sp.beard === 'full' || sp.beard === 'stub' ? 0.52 : 0.462;
+    o.mouth = mk(P.mouth, null); o.mouth.position.set(0, sp.beard === 'full' ? 0.2 : 0.185, bz); o.mouth.castShadow = false; o.head.add(o.mouth);
     o.armL = grp(-0.3 * f, 0.48, upper); o.armL.add(mk(P.armL));
     if (sp.wp) o.wp.add(mk(weaponGeo(sp.wp, sp.wpc)));
   }
@@ -237,37 +244,40 @@ export function poseHorse(h, name, t, ph = 0) {
 // 姿态
 export function pose(o, name, t, ph = 0) {
   const { inner, upper, head, armL, armR, legL, legR, wp } = o;
-  let uy = 0.26, ux = 0, hx = 0, hz = 0, alx = 0, arx = 0, alz = -0.22, arz = 0.22, llx = 0, lrx = 0, wx = null, iy = 0, llz = 0, lrz = 0, lean = 0;
+  let mo = 0, sq = 1, uy = 0.26, ux = 0, hx = 0, hz = 0, alx = 0, arx = 0, alz = -0.22, arz = 0.22, llx = 0, lrx = 0, wx = null, iy = 0, llz = 0, lrz = 0, lean = 0;
   const s = Math.sin(t * 9 + ph);
   switch (name) {
     case 'walk': llx = s * 0.7; lrx = -s * 0.7; alx = -s * 0.5; arx = s * 0.25; iy = Math.abs(s) * 0.06; break;
     case 'run': { const r = Math.sin(t * 15 + ph); llx = r; lrx = -r; alx = -r * 0.8; arx = r * 0.5 - 0.3; ux = 0.28; iy = Math.abs(r) * 0.09; break; }
-    case 'fight': { const a = Math.sin(t * 10 + ph); arx = -1.25 + 0.55 * a; wx = -arx + 1.5; ux = 0.14 + 0.1 * a; llx = 0.4; lrx = -0.4; alx = -0.5; break; }
+    case 'fight': { mo = 0.7; const a = Math.sin(t * 10 + ph); arx = -1.25 + 0.55 * a; wx = -arx + 1.5; ux = 0.14 + 0.1 * a; llx = 0.4; lrx = -0.4; alx = -0.5; break; }
     case 'guard': arx = -1.1; wx = -arx + 1.45; llx = 0.3; lrx = -0.3; break;
     case 'sit': uy = 0.13; llx = lrx = -1.5; llz = -0.25; lrz = 0.25; alx = arx = -0.35; hx = 0.03 * s; break;
-    case 'sitwave': uy = 0.13; llx = lrx = -1.5; llz = -0.25; lrz = 0.25; alx = -0.35; arx = -1.3; arz = 0.4 + 0.45 * Math.sin(t * 6); wx = 1.2 + 0.4 * Math.sin(t * 6); hz = -0.1; break;
-    case 'sitpoint': uy = 0.13; llx = lrx = -1.5; llz = -0.25; lrz = 0.25; alx = -0.9 + 0.25 * Math.sin(t * 5); arx = -1.5 + 0.15 * Math.sin(t * 4); hx = 0.05 * s; break;
+    case 'sitwave': mo = 0.5 + 0.5 * Math.sin(t * 11); uy = 0.13; llx = lrx = -1.5; llz = -0.25; lrz = 0.25; alx = -0.35; arx = -1.3; arz = 0.4 + 0.45 * Math.sin(t * 6); wx = 1.2 + 0.4 * Math.sin(t * 6); hz = -0.1; break;
+    case 'sitpoint': mo = 0.5 + 0.5 * Math.sin(t * 11 + ph); uy = 0.13; llx = lrx = -1.5; llz = -0.25; lrz = 0.25; alx = -0.9 + 0.25 * Math.sin(t * 5); arx = -1.5 + 0.15 * Math.sin(t * 4); hx = 0.05 * s; break;
     case 'sitnod': uy = 0.13; llx = lrx = -1.5; llz = -0.25; lrz = 0.25; alx = arx = -0.5; ux = 0.18; hx = 0.12 + 0.1 * Math.sin(t * 5); break;
     case 'hilt': alx = -0.75; alz = 0.62; arx = -0.15; ux = -0.04; hx = -0.05 + 0.02 * Math.sin(t * 2); break;
     case 'weep': uy = 0.17; llx = lrx = 1.5; ux = 0.1 + 0.04 * Math.sin(t * 7); alx = arx = -2.2; alz = 0.5; arz = -0.5; hx = 0.1; break;
     case 'kneel': uy = 0.17; llx = lrx = 1.5; ux = 0.12; alx = arx = -1.05; alz = 0.25; arz = -0.25; hx = -0.12; break;
     case 'bow': ux = 0.36 + 0.06 * Math.sin(t * 3); alx = arx = -1.15; alz = 0.3; arz = -0.3; hx = 0.08; break;
-    case 'laugh': { const l = Math.sin(t * 15); hx = -0.2 + 0.07 * l; uy += 0.025 * l; alz = -1.0; arz = 1.0; alx = arx = -0.3; ux = -0.12; break; }
-    case 'point': arx = -1.5 + 0.08 * Math.sin(t * 6); alx = -0.2; ux = 0.08; break;
-    case 'talk': alx = -0.9 + 0.3 * Math.sin(t * 5); arx = -0.5 + 0.2 * Math.sin(t * 5 + 1); hx = 0.06 * Math.sin(t * 6); ux = 0.2; wx = -arx; break;
-    case 'strike': { const c = (t * 1.5) % 1; arx = c < 0.65 ? -0.7 - 2.0 * (c / 0.65) : -2.7 + 2.1 * ((c - 0.65) / 0.35); wx = -arx; ux = c < 0.65 ? -0.05 : 0.3; alx = -0.6; hx = c < 0.65 ? -0.15 : 0.2; break; }
-    case 'wave': arx = -1.2; arz = 0.5 + 0.5 * Math.sin(t * 6); hz = 0.12; alx = -0.3; wx = 1.2 + 0.4 * Math.sin(t * 6); break;
+    case 'laugh': { mo = 1.5; sq = 0.3; const l = Math.sin(t * 15); hx = -0.2 + 0.07 * l; uy += 0.025 * l; alz = -1.0; arz = 1.0; alx = arx = -0.3; ux = -0.12; break; }
+    case 'point': mo = 0.45 + 0.45 * Math.sin(t * 10 + ph); arx = -1.5 + 0.08 * Math.sin(t * 6); alx = -0.2; ux = 0.08; break;
+    case 'talk': mo = 0.5 + 0.5 * Math.sin(t * 11 + ph); alx = -0.9 + 0.3 * Math.sin(t * 5); arx = -0.5 + 0.2 * Math.sin(t * 5 + 1); hx = 0.06 * Math.sin(t * 6); ux = 0.2; wx = -arx; break;
+    case 'strike': { mo = 0.9; const c = (t * 1.5) % 1; arx = c < 0.65 ? -0.7 - 2.0 * (c / 0.65) : -2.7 + 2.1 * ((c - 0.65) / 0.35); wx = -arx; ux = c < 0.65 ? -0.05 : 0.3; alx = -0.6; hx = c < 0.65 ? -0.15 : 0.2; break; }
+    case 'wave': mo = 0.5 + 0.5 * Math.sin(t * 11 + ph); arx = -1.2; arz = 0.5 + 0.5 * Math.sin(t * 6); hz = 0.12; alx = -0.3; wx = 1.2 + 0.4 * Math.sin(t * 6); break;
     case 'crouch': uy = 0.12; llx = -1.3; lrx = 1.2; ux = 0.4; alx = -2.7; alz = 0.5; arx = -0.6; hx = 0.25; iy = 0.01 * s; break;
     case 'dig': arx = -1.7 + 0.9 * Math.sin(t * 7 + ph); wx = 0.5; ux = 0.3 + 0.12 * Math.sin(t * 7 + ph); alx = -0.8; break;
     case 'throw': { const c = (t * 1.25 + ph) % 1; arx = c < 0.5 ? -0.4 - 2.2 * (c / 0.5) : -2.6 + 1.9 * Math.min(1, (c - 0.5) / 0.2); ux = c < 0.5 ? -0.08 : 0.2; alx = -0.5; break; }
-    case 'cheer': alx = arx = -2.8 + 0.2 * s; iy = Math.abs(s) * 0.12; wx = 2.8; break;
+    case 'cheer': mo = 1.2; alx = arx = -2.8 + 0.2 * s; iy = Math.abs(s) * 0.12; wx = 2.8; break;
     case 'shoot': alx = -1.5; arx = -1.3 + 0.2 * Math.sin(t * 8 + ph); wx = 1.3; break;
     case 'grab': ux = 0.5 + 0.1 * s; alx = arx = -1.2 + 0.4 * s; break;
     case 'ride': llz = -0.95; lrz = 0.95; llx = lrx = -0.3; break;
-    case 'ridefight': { const a = Math.sin(t * 10 + ph); llz = -0.95; lrz = 0.95; llx = lrx = -0.3; arx = -1.25 + 0.5 * a; wx = -arx + 1.5; ux = 0.12; break; }
+    case 'ridefight': { mo = 0.7; const a = Math.sin(t * 10 + ph); llz = -0.95; lrz = 0.95; llx = lrx = -0.3; arx = -1.25 + 0.5 * a; wx = -arx + 1.5; ux = 0.12; break; }
     default: hx = 0.03 * Math.sin(t * 2 + ph); uy += 0.012 * Math.sin(t * 2.4 + ph);
   }
   if (o.mount && !o.unmounted && name !== 'ride' && name !== 'ridefight') { llz = -0.95; lrz = 0.95; llx = lrx = -0.3; }
+  if (o.eyes) { // 眨眼：两三秒一次；笑的时候眯眼
+    const bl = ((t * 0.37 + ph * 0.61) % 1) < 0.04 || o.fall > 0.5 ? 0.12 : sq; o.eyes.scale.y = bl; o.mouth.scale.set(1 + 0.25 * mo, 1 + 5.5 * mo, 1);
+  }
   upper.position.y = uy; upper.rotation.x = ux; head.rotation.x = hx; head.rotation.z = hz;
   armL.rotation.set(alx, 0, alz); armR.rotation.set(arx, 0, arz); legL.rotation.set(llx, 0, llz); legR.rotation.set(lrx, 0, lrz);
   wp.rotation.x = wx === null ? -arx : wx; wp.rotation.z = -arz;

@@ -5,32 +5,18 @@ import { C, initCamera, resize, applyCamera, project, pan, zoom, focus, camBeat 
 import { buildTroops, updateTroops, TR } from './troops.js';
 import { buildStages, updateStages } from './stage.js';
 import { buildUI, updateHUD, layoutLabels, layoutMarks } from './ui.js';
+import { updateAtmos, glowReset, addGlow, glowCommit } from './atmos.js';
 
 const SHOT = new URLSearchParams(location.search).has('shot');
 const A = { t: 0, playing: !SHOT, speed: 1, act: [], frame: 0 };
 let renderer, scene, amb, sun;
 
-const LIGHTS = {
-  day: { amb: [1.0, 1.0, 1.0, 2.62], sun: [1.0, 0.98, 0.94, 0.62], dir: [-0.4, 1, 0.55], bg: [0.953, 0.922, 0.847] },
-  dusk: { amb: [1.0, 0.975, 0.935, 2.58], sun: [1.0, 0.86, 0.68, 0.66], dir: [-1, 0.55, 0.35], bg: [0.953, 0.918, 0.84] },
-  dawn: { amb: [0.84, 0.86, 0.9, 2.56], sun: [1.0, 0.84, 0.7, 0.62], dir: [1, 0.5, 0.35], bg: [0.875, 0.868, 0.85] },
-  night: { amb: [0.62, 0.68, 0.8, 2.45], sun: [0.6, 0.68, 0.85, 0.45], dir: [0.5, 1, 0.4], bg: [0.76, 0.78, 0.81] },
-};
-function setLight(t) {
-  // 天光按节拍取（节拍可覆盖本段的天光，如“天亮时赶到”），换光时渐变
-  const b = camBeat(t), p = S.beats[b.gi - 1] || b, k = sst(0, 2.6, t - (b.i === 0 ? b.act.start : b.t0)), L0 = LIGHTS[p.light], L1 = LIGHTS[b.light];
-  const m = (x, y) => x.map((v, j) => lerp(v, y[j], k)), am = m(L0.amb, L1.amb), su = m(L0.sun, L1.sun), d = m(L0.dir, L1.dir), bg = m(L0.bg, L1.bg);
-  amb.color.setRGB(am[0], am[1], am[2]); amb.intensity = am[3]; sun.color.setRGB(su[0], su[1], su[2]); sun.intensity = su[3]; sun.position.set(d[0], d[1], d[2]);
-  scene.background.setRGB(bg[0], bg[1], bg[2], THREE.SRGBColorSpace);
-  const c = scene.background, h = '#' + c.getHexString();
-  if (h !== A.bg) { A.bg = h; document.documentElement.style.setProperty('--bg', h); }
-}
-
 function frame(dt, snap) {
   const t = A.t;
-  setLight(t);
   const stage = updateStages(t);
   applyCamera(t, dt, snap);
+  const K = updateAtmos(t, scene, stage); glowReset();
+  setTheme(K.night);
   const far = sst(200, 560, C.cur.d);
   for (const c of TER.cities) {
     c.scr ||= { x: 0, y: 0, ppu: 1 };
@@ -40,12 +26,21 @@ function frame(dt, snap) {
     if (far > .5 && p.minor && !F.places.has(p.id)) c.g.visible = false;
     const sd = placeSide(p, t); if (sd !== c.side) { c.side = sd; c.flag.material.color.set(sd ? SIDE[sd] : 0xb9b2a2); }
     const s = c.s = Math.max(c.nat, px / (2.3 * c.scr.ppu));
+    if (c.g.visible && K.night > 0.03) addGlow(p.x, c.g.position.y, p.z, s * 2.6, p.minor ? 0.5 : 0.8); // 夜里城中有灯火
     c.g.scale.setScalar(s); c.g.rotation.x = -clamp((s / c.nat - 1) * 0.5, 0.12, 0.62) * (0.6 + 0.4 * far);
   }
   A.act = updateTroops(t, snap, stage ? stage.vg.P : null);
+  if (stage && K.night > 0.03) addGlow(stage.vg.P.x, stage.g.position.y + 0.1, stage.vg.P.z + 1.5, 10 * stage.g.scale.x, 1.5);
+  glowCommit(t);
   renderer.render(scene, C.camera);
   if (snap || (A.frame++ & 1) === 0) layoutLabels(A.act, stage, t, snap);
   updateHUD(t, A.playing, A.speed, C.manual);
+}
+// 夜里界面换成深底浅字
+function setTheme(night) {
+  const n = night > 0.5; if (n !== A.night) { A.night = n; document.body.classList.toggle('night', n); }
+  const h = '#' + scene.background.getHexString();
+  if (h !== A.bg) { A.bg = h; document.documentElement.style.setProperty('--bg', h); }
 }
 function seek(t) { A.t = clamp(t, 0, S.TOTAL - 0.01); frame(0, true); }
 
@@ -57,7 +52,7 @@ async function boot() {
   scene = new THREE.Scene(); scene.background = new THREE.Color(0xf3ebd8);
   amb = new THREE.AmbientLight(0xffffff, 2.6); sun = new THREE.DirectionalLight(0xffffff, 0.6); scene.add(amb, sun);
   initCamera();
-  await buildTerrain(scene);
+  await buildTerrain(scene, renderer, amb, sun);
   buildTroops(scene); buildStages(scene);
   const api = {
     seek, toggle: () => { A.playing = !A.playing; if (A.t >= S.TOTAL - 0.05 && A.playing) A.t = 0; }, speed: () => { A.speed = A.speed === 1 ? 2 : A.speed === 2 ? 4 : A.speed === 4 ? 0.5 : 1; },

@@ -1,6 +1,7 @@
 // 部队兵牌：Q 版主将 + 小兵，脚下淡圈，行军箭头，烟尘火光
 import * as THREE from 'three';
-import { S, SIDE, tokenAt, movePoint, jiangSide, lerp, clamp, sst, hash } from './data.js';
+import { S, SIDE, tokenAt, movePoint, jiangSide, lerp, clamp, sst, hash, focusAt } from './data.js';
+import { addGlow, AT } from './atmos.js';
 import { makeFigure, makeSoldier, pose, poseHorse, B, mk, OUT_THIN, OUT_MID } from './chibi.js';
 import { groundY, T as TER } from './terrain.js';
 import { C, project } from './camera.js';
@@ -30,6 +31,15 @@ function ringMat(color) {
   });
 }
 
+function destMat(color) {
+  return new THREE.ShaderMaterial({
+    uniforms: { c: { value: new THREE.Color(color) }, a: { value: 1 } }, depthTest: false, depthWrite: false, transparent: true,
+    vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `uniform vec3 c; uniform float a; varying vec2 vU; void main(){ float r=length(vU-.5)*2.; float k=smoothstep(.72,.8,r)*(1.-smoothstep(.92,1.,r)); gl_FragColor=vec4(c,a*k);
+      #include <colorspace_fragment>
+    }`,
+  });
+}
 export function buildTroops(scene) {
   const G = TR.g = new THREE.Group(); scene.add(G);
   for (const o of Object.values(S.tok)) {
@@ -54,7 +64,11 @@ export function buildTroops(scene) {
     // 行军箭头
     const N = 36, ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N * 6 + 3) * 3), 3));
     const am = new THREE.Mesh(ag, flatMat(SIDE[o.side], 0.42)); am.frustumCulled = false; am.renderOrder = -4; scene.add(am);
-    TR.list.push({ hull, back: 0.25 + 0.3 * Math.ceil(slots.length / 3), o, g, ring, figs, ns, arrow: am, N, st: null, x: 0, z: 0, s: 1, rad: 1, bx: 0, bz: -1, scr: { x: 0, y: 0, ppu: 1 }, side: o.side, shown: false });
+    // 夜行军的火把；行军目的地的落点圈
+    const torch = new THREE.Group(), tb = new B(); tb.cyl(0x6a4a30, 0.035, 0.045, 1.5, 0, 0.75, 0, null, 6).cyl(0x3a3430, 0.07, 0.06, 0.14, 0, 1.5, 0, null, 6);
+    torch.add(mk(tb.geo())); const fl = makeFlame(1, 0); fl.position.y = 1.52; fl.scale.setScalar(0.55); torch.add(fl); torch.userData.fl = fl; torch.visible = false; g.add(torch);
+    const dest = new THREE.Mesh(ringGeo, destMat(SIDE[o.side])); dest.renderOrder = -3; dest.visible = false; scene.add(dest);
+    TR.list.push({ torch, dest, hull, back: 0.25 + 0.3 * Math.ceil(slots.length / 3), o, g, ring, figs, ns, arrow: am, N, st: null, x: 0, z: 0, s: 1, rad: 1, bx: 0, bz: -1, scr: { x: 0, y: 0, ppu: 1 }, side: o.side, shown: false });
   }
   buildFx(scene);
 }
@@ -64,17 +78,19 @@ function boatGeo() { const b = new B(), w = 0x9a7a52; b.box(w, 3.4, 0.5, 4.6, 0,
 const _p = { x: 0, y: 0, ppu: 1 }, _mp = { x: 0, z: 0 };
 
 export function updateTroops(t, snap, hideAt) {
-  const c = C.cur, wide = sst(230, 560, c.d), minPx = c.d < 170 ? lerp(44, 34, sst(95, 170, c.d)) : lerp(34, 20, sst(170, 560, c.d)), tilt = clamp((c.p - 0.26) * 0.72, 0, 0.6);
+  const c = C.cur, wide = sst(230, 560, c.d), minPx = c.d < 170 ? lerp(44, 34, sst(95, 170, c.d)) : lerp(34, 20, sst(170, 560, c.d)), hotPx = lerp(44, 31, sst(150, 560, c.d)), F = focusAt(t), night = AT.k.night, tilt = clamp((c.p - 0.26) * 0.72, 0, 0.6);
   const act = [], cities = TER.cities;
   for (const T of TR.list) {
     const st = T.st = tokenAt(T.o, t);
     let vis = st.vis;
     if (hideAt && Math.hypot(st.x - hideAt.x, st.z - hideAt.z) < 34) vis = 0;
-    T.shown = vis > 0.02; T.g.visible = T.shown; T.arrow.visible = false;
+    T.shown = vis > 0.02; T.g.visible = T.shown; T.arrow.visible = false; T.dest.visible = false;
     if (!T.shown) continue;
     T.vis = vis;
     project(st.x, 0.5, st.z, _p);
-    T.s = Math.max(2.3, minPx / (1.75 * _p.ppu)) * (0.6 + 0.4 * vis);
+    T.hot = st.moving || F.toks.has(T.o.id); // 正在讲的部队在大地图上画大一些，一眼找得到
+    const hk = snap ? (T.hot ? 1 : 0) : lerp(T.hk || 0, T.hot ? 1 : 0, 0.08); T.hk = hk;
+    T.s = Math.max(2.3, Math.max(minPx, lerp(minPx, hotPx, hk)) / (1.75 * _p.ppu)) * (0.6 + 0.4 * vis);
     const ns = T.cur = Math.min(T.ns, NS[st.size] ?? T.ns); // 兵力变了（如溃败后只剩少数骑兵）小兵跟着减
     T.rad = T.s * (0.85 + 0.42 * Math.sqrt(ns + (T.figs[1] && T.figs[1].lead ? 1 : 0)));
     T.x = st.x; T.z = st.z; T.home = null;
@@ -134,18 +150,29 @@ export function updateTroops(t, snap, hideAt) {
       const ph = f.ph || 0;
       if (f.mount) { poseHorse(f.mount, mode === 'run' ? 'gallop' : mode === 'walk' ? 'walk' : 'stand', t, ph); pose(f, mode === 'fight' ? 'ridefight' : 'ride', t, ph); }
       else pose(f, mode === 'fight' ? (f.lead && !f.sp.wp ? 'point' : 'fight') : mode, t, ph);
+      if (f.sp.wp === 'flag' || f.sp.wp === 'canopy') f.wp.rotation.y = (f.sp.wp === 'flag' ? 0.32 : 0.08) * Math.sin(t * 2.6 + ph) + (mode === 'run' ? 0.25 : 0); // 旗子随风摆
     }
     project(T.x, gy, T.z, T.scr);
     // 行军箭头
     const e = st.mv;
-    if (e && e.len > 30 && (st.moving || st.since < 1.6)) drawArrow(T, e, st.u, st.moving ? 1 : 1 - st.since / 1.6);
+    // 夜里：举火把，地上映出一圈暖光
+    const tk = night > 0.5 && T.vis > 0.5 && !st.boat; T.torch.visible = tk;
+    if (tk) { T.torch.position.set(-0.55 * s, 0, 0.35 * s); T.torch.scale.setScalar(s * 0.62); T.torch.rotation.x = -tilt; T.torch.userData.fl.userData.upd(t + T.o.idx, 1); }
+    if (night > 0.03) addGlow(T.x, gy, T.z, T.rad * 1.7, 0.8 * T.vis);
+    // 箭头留到这一拍讲完再淡出，读字幕慢的人也看得到“从哪到哪”
+    const keep = e ? Math.max(e.hold - e.t1, 1.6) : 0;
+    if (e && e.len > 14 && (st.moving || st.since < keep)) drawArrow(T, e, st.u, st.moving ? 1 : clamp((keep - st.since) / 0.9, 0, 1));
+    if (e && st.moving && e.len > 14) { // 目的地落点圈：一圈圈往里收
+      const d = T.dest, u = (t * 0.9) % 1, r = Math.max(2.2, T.rad * 0.9) * (1.5 - 0.6 * u);
+      d.visible = true; d.position.set(e.x, groundY(e.x, e.z) + 0.25, e.z); d.scale.setScalar(r); d.material.uniforms.a.value = 0.75 * Math.sin(u * Math.PI) * sst(0, 0.1, st.u) * (1 - sst(0.85, 1, st.u)); d.material.uniforms.c.value.set(SIDE[st.side]);
+    }
   }
   updateFx(t, hideAt, wide);
   return act;
 }
 
 function drawArrow(T, e, u, alpha) {
-  const P = T.arrow.geometry.attributes.position, N = T.N, w = Math.max(1.1, T.s * 0.42), a = P.array; let k = 0;
+  const P = T.arrow.geometry.attributes.position, N = T.N, w = Math.max(1.1, T.s * 0.42) * (e.len < 30 ? 0.7 : 1) * (0.62 + 0.13 * Math.min(5, T.st.size || 2)), a = P.array; let k = 0; // 箭头粗细跟兵力走：大军粗，偏师细
   const pt = v => { movePoint(e, clamp(v, 0, 1), _mp); return [_mp.x, _mp.z]; };
   const tipLen = Math.min(0.5, w * 2.6 / e.len), ue = Math.max(0.001, u - tipLen * 0.3), ub = ue - tipLen > 0 ? ue - tipLen : ue * 0.5;
   let prev = null;

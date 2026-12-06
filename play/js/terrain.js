@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { S, X, Z, MAPW, MAPH, MARGIN, hash, clamp, sst, SIDE } from './data.js';
 import { B, mk, MAT, OUT_MID, outlineMat, GOLD, INK } from './chibi.js';
+import { initAtmos, seasonGround, seasonDome } from './atmos.js';
 
 export const T = { elev: null, ew: 0, eh: 0, mesh: null, cities: [], domes: null };
 const HS = 4.2 / 1000;
@@ -21,7 +22,7 @@ const loadImg = u => new Promise((res, rej) => { const i = new Image(); i.onload
 const ROADS = [['ye', 'liyang'], ['liyang', 'baima'], ['liyang', 'ji'], ['ji', 'huojia'], ['ji', 'yanjin'], ['baima', 'yanjin'], ['yanjin', 'suanzao'], ['suanzao', 'wuchao'], ['yanjin', 'gushi'], ['gushi', 'yangwu'], ['wuchao', 'yangwu'], ['yangwu', 'yuanwu'], ['yuanwu', 'huojia'], ['yangwu', 'guandu'], ['guandu', 'zhongmu'], ['zhongmu', 'xu'], ['yuanwu', 'aocang'], ['aocang', 'xingyang'], ['xingyang', 'zhongmu'], ['gushi', 'wuchao']];
 const RNAME = { Qin: '沁水', Zhang: '漳水' };
 
-export async function buildTerrain(scene) {
+export async function buildTerrain(scene, renderer, amb, sun) {
   const img = await loadImg('map/height.png');
   const w = T.ew = img.width, h = T.eh = img.height;
   const c0 = document.createElement('canvas'); c0.width = w; c0.height = h;
@@ -104,6 +105,7 @@ export async function buildTerrain(scene) {
   const grain = new THREE.CanvasTexture(gc); grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
   const mat = new THREE.MeshLambertMaterial({ map: tex });
   mat.onBeforeCompile = sh => {
+    seasonGround(sh);
     sh.uniforms.uGrain = { value: grain };
     sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= texture2D(uGrain, vMapUv*vec2(34.,46.)).rgb*1.03;').replace('void main() {', 'uniform sampler2D uGrain;\nvoid main() {');
   };
@@ -111,9 +113,15 @@ export async function buildTerrain(scene) {
   const P = geo.attributes.position;
   for (let i = 0; i < P.count; i++) P.setY(i, groundY(P.getX(i), P.getZ(i)));
   geo.computeVertexNormals();
-  const mesh = T.mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = -5; scene.add(mesh);
+  const mesh = T.mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = -5; mesh.receiveShadow = true; mesh.castShadow = true; scene.add(mesh);
   const far = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xf3ebd8 })); far.position.y = -0.3; far.renderOrder = -6; scene.add(far);
   buildDomes(scene); buildCities(scene);
+  // 树丛避开城池、河道和湖
+  const rp = []; for (const r of S.rivers.rivers) for (const p of r.pts) rp.push([X(p[0]), Z(p[1]), r.w * 100 * 2 + 2.2]);
+  for (const L of S.rivers.lakes || []) for (const p of L.pts) rp.push([X(p[0]), Z(p[1]), 9]);
+  const pl = Object.values(S.P).filter(p => !p.offmap);
+  const blocked = (x, z) => pl.some(p => Math.hypot(p.x - x, p.z - z) < 8) || rp.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2]);
+  initAtmos(scene, renderer, amb, sun, { groundY, elevAt, blocked, mapW: MAPW, mapH: MAPH, texW: TW, texH: TH });
 }
 
 // 馒头山：圆头，山顶石青，山脚留白
@@ -136,7 +144,7 @@ function buildDomes(scene) {
     const n = hash(k + 0.33) > 0.45 ? 2 : 1;
     for (let j = 0; j < n; j++) { const a = hash(k + j * 0.17) * 6.28, rr = r * (0.45 + hash(k + j * 0.4) * 0.25); list.push([jx + Math.cos(a) * r * 0.95, jz + Math.abs(Math.sin(a)) * r * 0.6 + 0.6, rr, rr * (1.1 + hash(k + j) * 0.5), k + j + 0.5]); }
   }
-  const im = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }), list.length);
+  const im = new THREE.InstancedMesh(geo, seasonDome(new THREE.MeshLambertMaterial({ vertexColors: true })), list.length); im.castShadow = true;
   const io = new THREE.InstancedMesh(geo, outlineMat(0.045, 0x4a4844), list.length);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), cc = new THREE.Color();
   list.forEach(([x, z, r, hh, id], i) => {
