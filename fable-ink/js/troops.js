@@ -64,7 +64,7 @@ const ENEMY = (a, b) => (a === 'cao') !== (b === 'cao');
 const _p = { x: 0, y: 0, ppu: 1 };
 
 export function updateTroops(t, snap, hideAt) {
-  const c = C.cur, wide = sst(230, 560, c.d), minPx = lerp(46, 31, wide), tilt = clamp((c.p - 0.26) * 0.72, 0, 0.6);
+  const c = C.cur, wide = sst(230, 560, c.d), minPx = lerp(44, 20, sst(150, 560, c.d)), tilt = clamp((c.p - 0.26) * 0.72, 0, 0.6);
   const act = [], cities = TER.cities;
   for (const T of TR.list) {
     const st = T.st = tokenAt(T.o, t);
