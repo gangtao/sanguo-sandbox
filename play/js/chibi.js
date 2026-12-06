@@ -84,6 +84,7 @@ export const CH = {
   xuyou: { robe: 0x8f8a6a, hat: 'scholar', beard: 'must', trim: WHITE, slim: 0.9 },
   tianfeng: { robe: 0x6f7d86, hat: 'scholar', beard: 'longw', wp: 'staff', brow: 'angry' },
   jushou: { robe: 0x7a8a72, hat: 'scholar', beard: 'goateeg' },
+  yuantan: { robe: 0xd29a2c, hat: 'guan', beard: 'must', sword: 1, trim: 0x8a5a2a },
   zhangliao: { robe: 0xc04a36, hat: 'helmet', tass: 0xc8402e, wp: 'spear', armor: 1, horse: 0x6a5244, beard: 'must' },
   liuyan: { robe: 0xb9503a, hat: 'guan', beard: 'goatee', sword: 1, trim: WHITE },
   officer: { robe: 0xd8a634, hat: 'helmet', tass: 0xd8a634, wp: 'sabre', armor: 1 },
@@ -254,6 +255,7 @@ export function pose(o, name, t, ph = 0) {
     case 'throw': { const c = (t * 1.25 + ph) % 1; arx = c < 0.5 ? -0.4 - 2.2 * (c / 0.5) : -2.6 + 1.9 * Math.min(1, (c - 0.5) / 0.2); ux = c < 0.5 ? -0.08 : 0.2; alx = -0.5; break; }
     case 'cheer': mo = 1.2; alx = arx = -2.8 + 0.2 * s; iy = Math.abs(s) * 0.12; wx = 2.8; break;
     case 'shoot': alx = -1.5; arx = -1.3 + 0.2 * Math.sin(t * 8 + ph); wx = 1.3; break;
+    case 'sigh': hx = 0.32 + 0.05 * Math.sin(t * 1.6 + ph); ux = 0.12; alx = arx = 0.35; alz = 0.5; arz = -0.5; uy -= 0.015 * (0.5 + 0.5 * Math.sin(t * 1.6 + ph)); break;
     case 'grab': ux = 0.5 + 0.1 * s; alx = arx = -1.2 + 0.4 * s; break;
     case 'ride': llz = -0.95; lrz = 0.95; llx = lrx = -0.3; break;
     case 'ridefight': { mo = 0.7; const a = Math.sin(t * 10 + ph); llz = -0.95; lrz = 0.95; llx = lrx = -0.3; arx = -1.25 + 0.5 * a; wx = -arx + 1.5; ux = 0.12; break; }

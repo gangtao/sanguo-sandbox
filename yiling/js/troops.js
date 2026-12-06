@@ -121,14 +121,16 @@ export function updateTroops(t, snap, hideAt) {
     // 交战判定：与敌相距两个身位
     let foe = null, fd = 1e9;
     for (const B of act) if (B !== T && ENEMY(st.side, B.st.side)) { const d = Math.hypot(B.x - T.x, B.z - T.z); if (d < (T.rad + B.rad) * 1.15 && d < fd) { fd = d; foe = B; } }
+    // 朝向按镜头坐标算：镜头转了，人物仍然侧身亮相、不背对镜头
+    const H = C.cur.h || 0, hc = Math.cos(H), hs = Math.sin(H), rel = (x, z) => [x * hc - z * hs, x * hs + z * hc], wor = (x, z) => [x * hc + z * hs, -x * hs + z * hc];
     let yaw = 0, mode = 'idle', bx = 0, bz = -1;
     if (st.moving) {
-      const a = Math.atan2(st.dx, st.dz); yaw = clamp(Math.abs(a), 0, 1.2) * (st.dx >= 0 ? 1 : -1);
+      const [rx, rz] = rel(st.dx, st.dz), a = Math.atan2(rx, rz); yaw = clamp(Math.abs(a), 0, 1.2) * (rx >= 0 ? 1 : -1);
       mode = st.boat ? 'idle' : st.mv.rout ? 'run' : st.mv.fast ? 'run' : 'walk';
-      const l = Math.hypot(st.dx, st.dz) || 1; bx = -st.dx / l; bz = -st.dz / l; if (bz > 0) bz *= -0.3; if (Math.abs(bx) < 0.3 && bz > -0.5) bz = -1;
+      const l = Math.hypot(rx, rz) || 1; bx = -rx / l; bz = -rz / l; if (bz > 0) bz *= -0.3; if (Math.abs(bx) < 0.3 && bz > -0.5) bz = -1; [bx, bz] = wor(bx, bz);
     } else if (foe) {
-      const a = Math.atan2(foe.x - T.x, foe.z - T.z); yaw = clamp(Math.abs(a), 0.5, 1.13) * (foe.x >= T.x ? 1 : -1); mode = 'fight';
-      bx = foe.x >= T.x ? -0.8 : 0.8; bz = -0.6;
+      const [rx, rz] = rel(foe.x - T.x, foe.z - T.z), a = Math.atan2(rx, rz); yaw = clamp(Math.abs(a), 0.5, 1.13) * (rx >= 0 ? 1 : -1); mode = 'fight';
+      [bx, bz] = wor(rx >= 0 ? -0.8 : 0.8, -0.6);
     }
     const k = snap ? 1 : 0.12; T.bx = lerp(T.bx, bx, k); T.bz = lerp(T.bz, bz, k); T.yaw = snap ? yaw : lerp(T.yaw || 0, yaw, 0.18);
     const bl = Math.hypot(T.bx, T.bz) || 1, ux = T.bx / bl, uz = T.bz / bl, gy = groundY(T.x, T.z);
@@ -146,7 +148,7 @@ export function updateTroops(t, snap, hideAt) {
       const sl = f.slot, fs = s * f.sc;
       const sb = sl[1] - T.back;
       f.fig.position.set((sb * ux - sl[0] * uz) * s, 0, (sb * uz + sl[0] * ux) * s + (f.lead ? 0.2 * s : 0));
-      f.fig.scale.setScalar(fs); f.fig.rotation.y = T.yaw; f.tilt = tilt;
+      f.fig.scale.setScalar(fs); f.fig.rotation.y = T.yaw + H; f.tilt = tilt;
       const ph = f.ph || 0;
       if (f.mount) { poseHorse(f.mount, mode === 'run' ? 'gallop' : mode === 'walk' ? 'walk' : 'stand', t, ph); pose(f, mode === 'fight' ? 'ridefight' : 'ride', t, ph); }
       else pose(f, mode === 'fight' ? (f.lead && !f.sp.wp ? 'point' : 'fight') : mode, t, ph);

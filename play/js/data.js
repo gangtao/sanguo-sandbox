@@ -15,13 +15,15 @@ const LEAD = 3.2;
 // 名场面：act、起止节拍
 const VG = [
   { id: 'tianfeng', act: 'liubei', b0: 3, b1: 3, place: 'ye' },
-  { id: 'yanliang', act: 'baima_relief', b0: 3, b1: 4, place: 'baima', shake: [0.47] }, // shake：冲击的一下（刺倒、楼塌），镜头抖一抖
+  { id: 'yanliang', act: 'baima_relief', b0: 3, b1: 4, place: 'baima', shake: [0.47], cams: [[0, 0, 0, 1, 0], [0.36, 1.4, 0.4, 0.8, -12], [0.66, 0, 0, 1, 0]] }, // cams：戏台分镜 [τ, dx, dz, 距离倍数, 朝向°]
+  { id: 'jushou', act: 'yanjin', b0: 1, b1: 1, place: 'yanjin', oz: -10, cams: [[0, 0, 0, 1, 12], [0.45, -1.2, 1.0, 0.74, 0]] }, // oz：戏台搭在地名北边（河北岸渡口） // shake：冲击的一下（刺倒、楼塌），镜头抖一抖
   { id: 'yanjin', act: 'yanjin', b0: 2, b1: 5, place: 'yanjin', cz: -1.2, shake: [3.44] },
   { id: 'towers', act: 'standoff', b0: 2, b1: 5, place: 'guandu', cz: -2.4, shake: [1.96, 2.5, 3.0] }, // cz：台上有高道具时镜头再往台后偏一点
-  { id: 'xuyou', act: 'wuchao', b0: 0, b1: 1, place: 'guandu', night: 1 },
-  { id: 'wuchao', act: 'wuchao', b0: 4, b1: 6, place: 'wuchao', night: 1, shake: [2.52] },
-  { id: 'surrender', act: 'collapse', b0: 1, b1: 1, place: 'guandu' },
-  { id: 'burn', act: 'epilogue', b0: 0, b1: 0, place: 'guandu' },
+  { id: 'xuyou', act: 'wuchao', b0: 0, b1: 1, place: 'guandu', night: 1, cams: [[0, 0, 0, 1, 0], [1.0, 0, -0.6, 0.84, 0]] },
+  { id: 'wuchao', act: 'wuchao', b0: 4, b1: 6, place: 'wuchao', night: 1, shake: [2.52], cams: [[0, 0, 0, 1, 0], [1.0, -1, 0.4, 0.92, -12], [2.0, 2.4, -1.2, 0.86, 14]] },
+  { id: 'yuantan', act: 'collapse', b0: 0, b1: 0, place: 'guandu', oz: -16, cams: [[0, 0, 0, 1, -10], [0.55, -3.5, 0, 1.05, 0]] },
+  { id: 'surrender', act: 'collapse', b0: 1, b1: 1, place: 'guandu', cams: [[0, 0, 0, 1, 0], [0.75, 2.2, 0.4, 0.86, -10]] },
+  { id: 'burn', act: 'epilogue', b0: 0, b1: 0, place: 'guandu', cams: [[0, 0, 0, 1.05, 0], [0.5, 0, 0.6, 0.8, 0]] },
 ];
 const MARKS = [['刘备反', 'liubei', 0], ['破刘备', 'liubei', 2], ['围白马', 'baima_siege', 1], ['斩颜良', 'baima_relief', 3], ['斩文丑', 'yanjin', 5],
   ['关羽归刘', 'regroup', 1], ['连营对峙', 'standoff', 0], ['霹雳车', 'standoff', 3], ['地道长堑', 'standoff', 5], ['烧粮车', 'supply', 0],
@@ -62,10 +64,11 @@ export async function load() {
   }
   S.TOTAL = t;
   const beatOf = (aid, i) => S.acts.find(a => a.id === aid).beats[i];
-  S.vgs = VG.map(v => { const b0 = beatOf(v.act, v.b0), b1 = beatOf(v.act, v.b1); return { ...v, t0: b0.t0, t1: b1.t1, beats: S.acts.find(a => a.id === v.act).beats.slice(v.b0, v.b1 + 1), P: S.P[v.place] }; });
+  S.vgs = VG.map(v => { const b0 = beatOf(v.act, v.b0), b1 = beatOf(v.act, v.b1); return { ...v, t0: b0.t0, t1: b1.t1, beats: S.acts.find(a => a.id === v.act).beats.slice(v.b0, v.b1 + 1), P: v.oz || v.ox ? { ...S.P[v.place], x: S.P[v.place].x + (v.ox || 0), z: S.P[v.place].z + (v.oz || 0) } : S.P[v.place] }; });
   for (const v of S.vgs) for (const b of v.beats) b.vg = v;
   S.shakes = []; for (const v of S.vgs) for (const tau of v.shake || []) { const b = v.beats[Math.min(v.beats.length - 1, Math.floor(tau))]; S.shakes.push(b.t0 + (tau - Math.floor(tau)) * b.d); }
   S.marks = MARKS.map(([name, a, i]) => ({ name, t: beatOf(a, i).t0 }));
+  S.bankDist = bankDist;
   buildTokens(); buildFx();
 }
 

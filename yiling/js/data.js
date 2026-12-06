@@ -16,10 +16,10 @@ const LEAD = 3.2;
 const VG = [
   { id: 'sword', act: 'standoff', b0: 0, b1: 1, place: 'yiling' },
   { id: 'lure', act: 'standoff', b0: 4, b1: 5, place: 'xiaoting', cz: -1.2 },
-  { id: 'torch', act: 'fire', b0: 1, b1: 2, place: 'zhuoxiang', cz: -1.0 },
-  { id: 'hill', act: 'rout', b0: 1, b1: 3, place: 'maanshan', cz: -1.8, shake: [0.62] },
+  { id: 'torch', act: 'fire', b0: 1, b1: 2, place: 'zhuoxiang', cz: -1.0, cams: [[0, 0, 0, 1, 0], [1.0, 0.6, 0, 0.88, 12]] }, // cams：戏台分镜 [τ, dx, dz, 距离倍数, 朝向°]
+  { id: 'hill', act: 'rout', b0: 1, b1: 3, place: 'maanshan', cz: -1.8, shake: [0.62], cams: [[0, 0, 0, 1, 0], [0.5, 0, 0, 0.9, -10], [1.4, 0, 0, 1, 0]] },
   { id: 'armor', act: 'rout', b0: 5, b1: 5, place: 'wu' },
-  { id: 'entrust', act: 'baidi', b0: 1, b1: 2, place: 'baidi' },
+  { id: 'entrust', act: 'baidi', b0: 1, b1: 2, place: 'baidi', cams: [[0, 0, 0, 1, 0], [0.6, 0, 0.6, 0.82, 0]] },
 ];
 const MARKS = [['袭荆州', 'prologue', 1], ['关羽死', 'prologue', 4], ['称帝东征', 'march', 0], ['张飞死', 'march', 1], ['破李异', 'march', 3], ['进兵猇亭', 'advance', 2], ['连营', 'advance', 5],
   ['陆逊按剑', 'standoff', 0], ['平地诱敌', 'standoff', 4], ['火攻', 'fire', 2], ['马鞍山', 'rout', 0], ['入白帝', 'rout', 5], ['黄权降魏', 'after', 0], ['托孤', 'baidi', 1], ['刘备去世', 'baidi', 3]];
