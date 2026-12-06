@@ -5,7 +5,7 @@ import { makeFigure, makeSoldier, pose, poseHorse } from './chibi.js';
 import { groundY, T as TER } from './terrain.js';
 import { C, project } from './camera.js';
 
-const LEADERS = { cao_main: ['caocao'], yujin: ['yujin'], yuejin: ['yujin', 'yuejin'], guanyu: ['guanyu'], caohong: ['caohong'], xuhuang: ['xuhuang'], caoren: ['caoren'], liubei: ['liubei'], liupi: ['liupi'], yuan_main: ['yuanshao'], yuan_west: ['officer'], yanliang: ['yanliang'], wenchou: ['wenchou'], chunyu: ['chunyu'], zhanghe: ['zhanghe', 'gaolan'] };
+const LEADERS = { cao_main: ['caocao'], yujin: ['yujin'], yuejin: ['yuejin'], liuyan: ['liuyan'], guanyu: ['guanyu'], caohong: ['caohong'], xuhuang: ['xuhuang'], caoren: ['caoren'], liubei: ['liubei'], liupi: ['liupi'], yuan_main: ['yuanshao'], yuan_west: ['officer'], yanliang: ['yanliang'], wenchou: ['wenchou'], chunyu: ['chunyu'], zhanghe: ['zhanghe', 'gaolan'] };
 const CANOPY = { cao_main: 1, yuan_main: 1, yanliang: 1, liubei: 1 };
 const NS = [0, 2, 4, 6, 8, 9];
 export const TR = { list: [], fx: [], g: null };
@@ -47,7 +47,7 @@ export function buildTroops(scene) {
       if (i === 0 && CANOPY[o.id]) { kind = 'canopy'; sl = [0.42, 0.62]; }
       else if (i === (CANOPY[o.id] ? 1 : 0)) kind = 'flag';
       else if (i % 3 === 2) kind = 'shield';
-      const f = makeSoldier(o.side === 'liu' ? 'liu' : o.side, kind, i % 2); f.slot = sl; f.sc = 0.6; f.ph = i * 1.7; figs.push(f);
+      const f = makeSoldier(o.side === 'liu' ? 'liu' : o.side, kind, i % 2); f.slot = sl; f.sc = 0.6; f.ph = i * 1.7; f.si = i; figs.push(f);
       // 阵前倒戈（如张郃、高览降曹）：备一套新阵营的兵和旗，换边时改旗易帜
       if (turn) { const a = makeSoldier(turn, kind, i % 2); a.slot = sl; a.sc = 0.6; a.ph = f.ph; a.fig.visible = false; f.alt = a; }
     });
@@ -75,9 +75,10 @@ export function updateTroops(t, snap, hideAt) {
     T.vis = vis;
     project(st.x, 0.5, st.z, _p);
     T.s = Math.max(2.3, minPx / (1.75 * _p.ppu)) * (0.6 + 0.4 * vis);
-    T.rad = T.s * (0.85 + 0.42 * Math.sqrt(T.ns + (T.figs[1] && T.figs[1].lead ? 1 : 0)));
+    const ns = T.cur = Math.min(T.ns, NS[st.size] ?? T.ns); // 兵力变了（如溃败后只剩少数骑兵）小兵跟着减
+    T.rad = T.s * (0.85 + 0.42 * Math.sqrt(ns + (T.figs[1] && T.figs[1].lead ? 1 : 0)));
     T.x = st.x; T.z = st.z; T.home = null;
-    if (!st.moving && st.place && !S.P[st.place].offmap) { T.home = st.place + (st.near ? 'n' : 's'); T.z += st.near ? -(T.rad * 0.8 + 1.2) : T.rad * 0.85 + 1.4; }
+    if (!st.moving && st.place && !S.P[st.place].offmap) { const nb = st.near || S.P[st.place].north; T.home = st.place + (nb ? 'n' : 's'); T.z += nb ? -(T.rad * 0.8 + 1.2) : T.rad * 0.85 + 1.4; }
     act.push(T);
   }
   // 同驻一地的排成一行
@@ -120,7 +121,9 @@ export function updateTroops(t, snap, hideAt) {
     T.ring.scale.setScalar(T.rad); T.ring.position.y = 0.2; T.ring.material.uniforms.a.value = T.vis;
     if (T.side !== st.side) { T.side = st.side; T.ring.material.uniforms.c.value.set(SIDE[st.side]); }
     for (const f0 of T.figs) {
-      let f = f0; if (f0.alt) { const u = st.side !== T.o.side; f0.fig.visible = !u; f0.alt.fig.visible = u; if (u) f = f0.alt; }
+      let f = f0; const gone = !f0.lead && f0.si >= T.cur;
+      if (f0.alt) { const u = st.side !== T.o.side; f0.fig.visible = !u && !gone; f0.alt.fig.visible = u && !gone; if (u) f = f0.alt; } else f0.fig.visible = !gone;
+      if (gone) continue;
       const sl = f.slot, fs = s * f.sc;
       const sb = sl[1] - T.back;
       f.fig.position.set((sb * ux - sl[0] * uz) * s, 0, (sb * uz + sl[0] * ux) * s + (f.lead ? 0.2 * s : 0));

@@ -116,10 +116,10 @@ const BUILD = {
     [[-8, -4.6], [-9.6, 3.6]].forEach(([x, z], i) => s.actor(sol('cao', 'pike', i, 0x7a6250), E, [[0, -14, z, 65, 'run'], [0.9 + i * 0.08, -14, z, 65, 'run'], [1.35 + i * 0.08, x + 3, z, 62, 'fight'], [1.75, x + 3, z, 40, 'idle']]));
   },
   yanjin(s) {
-    s.prop(P.mound(3.6, 1.3), null, -6, -3.4);
-    s.actor(makeFigure('caocao'), M, [[0, -5.6, -2.9, 30, 'idle', { y: 1.15 }], [1.0, -5.6, -2.9, 30, 'point', { y: 1.15 }], [1.4, -5.6, -2.9, 30, 'idle', { y: 1.15 }], [2.62, -5.6, -2.9, 40, 'point', { y: 1.15 }], [3.5, -5.6, -2.9, 30, 'idle', { y: 1.15 }], [3.7, -5.6, -2.9, 20, 'laugh', { y: 1.15 }]]);
-    s.actor(sol('cao', 'none', 1), E, [[0, -8.2, -4.2, 60, 'point', { y: 0.9 }], [1.0, -8.2, -4.2, 20, 'idle', { y: 0.9 }]]);
-    [[-2.4, -2.6], [-3.6, 2.4], [-0.4, 3.4], [-7.2, 3.0]].forEach(([x, z], i) => {
+    s.prop(P.mound(3.6, 1.3), null, -5.8, -1.4);
+    s.actor(makeFigure('caocao'), M, [[0, -5.4, -0.9, 30, 'idle', { y: 1.15 }], [1.0, -5.4, -0.9, 30, 'point', { y: 1.15 }], [1.4, -5.4, -0.9, 30, 'idle', { y: 1.15 }], [2.62, -5.4, -0.9, 40, 'point', { y: 1.15 }], [3.5, -5.4, -0.9, 30, 'idle', { y: 1.15 }], [3.7, -5.4, -0.9, 20, 'laugh', { y: 1.15 }]]);
+    s.actor(sol('cao', 'none', 1), E, [[0, -8.0, -2.2, 60, 'point', { y: 0.9 }], [1.0, -8.0, -2.2, 20, 'idle', { y: 0.9 }]]);
+    [[-1.2, -3.2], [-2.6, 3.4], [0.6, 4.6], [-6.4, 4.4]].forEach(([x, z], i) => {
       const tx = 3.2 + (i % 2) * 2.6 + i * 0.4, tz = [-1.4, 1.2, 3.2, 0.2][i];
       s.actor(sol('cao', 'pike', i % 2, [0x7a6250, 0x5a4a40, 0xb8a890, 0x8a5a3a][i]), E, [[0, x, z, 25, 'idle'], [1.12 + i * 0.05, x, z, 25, 'idle', { un: 1, nosad: 1, hp: 'graze' }], [2.72 + i * 0.03, x, z, 62, 'idle'], [3.0, x, z, 62, 'run'], [3.36, tx, tz, 62, 'fight'], [3.75, tx + 0.6, tz, 40, 'cheer']]);
     });
@@ -134,7 +134,7 @@ const BUILD = {
   },
   towers(s) {
     const pal = s.prop(P.palisade(26), null, -1.6, -5.4); pal.rotation.y = 0.2;
-    const TW = [[4.2, -3.4, 1.72], [7.2, -0.4, 2.3], [4.6, 3.0, 2.78]];
+    const TW = [[4.2, -1.8, 1.72], [7.4, 0.8, 2.3], [4.4, 4.0, 2.78]];
     TW.forEach(([x, z, tf], i) => {
       s.prop(P.mound(2.3, 1.0, 0xd8c9a0), null, x, z);
       const tw = P.tower(), ar = sol('yuan', 'bow', i % 2); ar.fig.scale.setScalar(1.7); ar.fig.position.set(0, 3.5, 0.2); ar.fig.rotation.y = -1.0; ar.tilt = 0.15; tw.add(ar.fig);
@@ -159,8 +159,8 @@ const BUILD = {
   xuyou(s) {
     s.prop(P.tent(), null, -6.2, -3.2); const lp = s.prop(P.lamp(), (tau, t, o) => o.userData.f.userData.upd(t, 1), 0, -1.6, 1.3);
     s.prop(P.mat(), (tau, t, o) => { o.visible = tau > 0.98; }, -2.3, 0.9, 1.25); s.prop(P.mat(), (tau, t, o) => { o.visible = tau > 0.98; }, 2.3, 0.9, 1.25);
-    s.actor(makeFigure('xuyou'), M, [[0, 13, 1.2, -60, 'walk'], [0.34, 2.9, 1.2, -45, 'bow'], [0.62, 2.9, 1.2, -55, 'talk'], [0.99, 2.9, 1.2, -55, 'walk'], [1.08, 2.3, 0.9, -50, 'sitpoint']]);
-    s.actor(makeFigure('caocao_bare'), M, [[0, -5.2, -1.4, 50, 'idle', { vis: false }], [0.2, -5.2, -1.2, 55, 'run'], [0.46, -0.5, 1.2, 55, 'laugh'], [0.99, -0.5, 1.2, 55, 'walk'], [1.08, -2.3, 0.9, 50, 'sitnod']]);
+    s.actor(makeFigure('xuyou'), M, [[0, 13, 1.2, -60, 'walk'], [0.34, 2.9, 1.2, -40, 'bow'], [0.62, 2.9, 1.2, -40, 'talk'], [0.99, 2.9, 1.2, -45, 'walk'], [1.08, 2.3, 0.9, -40, 'sitpoint']]);
+    s.actor(makeFigure('caocao_bare'), M, [[0, -5.2, -1.4, 50, 'idle', { vis: false }], [0.2, -5.2, -1.2, 55, 'run'], [0.46, -0.5, 1.2, 40, 'laugh'], [0.99, -0.5, 1.2, 45, 'walk'], [1.08, -2.3, 0.9, 40, 'sitnod']]);
     s.actor(sol('cao', 'pike', 0), E, [[0, -9, 0.6, 30, 'idle']]); s.actor(sol('cao', 'shield', 1), E, [[0, 5.6, -5, -20, 'idle']]);
   },
   wuchao(s) {

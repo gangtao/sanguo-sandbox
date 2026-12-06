@@ -68,6 +68,7 @@ export function updateHUD(t, playing, speed, manual) {
   }
   if (a !== lastAct) { lastAct = a; $('tag').innerHTML = ''; el('b', '', $('tag'), a.title); el('span', '', $('tag'), a.date); $('ctitle').textContent = a.title; $('cdate').textContent = a.date; $('ccause').textContent = a.cause; }
   const dt = t - a.start, co = sst(0, 0.5, dt) * (1 - sst(2.7, 3.3, dt));
+  $('labels').style.opacity = (1 - 0.88 * co).toFixed(2); // 段落题卡出现时，地名和兵牌让开
   $('card').style.opacity = co.toFixed(3); $('card').style.visibility = co > 0.01 ? 'visible' : 'hidden';
   $('sub').style.opacity = lead ? 0 : sst(0, 0.35, t - b.t0).toFixed(2);
   $('fill').style.width = t / S.TOTAL * 100 + '%'; $('knob').style.left = t / S.TOTAL * 100 + '%';
@@ -118,7 +119,8 @@ export function layoutLabels(act, stage, t, snap) {
     const hot = near || st.moving || F.toks.has(T.o.id);
     if (L.hot !== hot) { L.hot = hot; L.e.classList.toggle('slim', !hot); L.w = 0; }
     const foeAt = pl && pl.side && (pl.side === 'cao') !== (st.side === 'cao');
-    const txt = (st.moving ? '往' : st.near ? '逼近' : foeAt ? (st.place === 'baima' ? '围' : '至') : pl && pl.offmap ? '在' : '驻') + (pl ? pl.name : '') + '　' + (T.o.note || '兵数史书未载');
+    const note = st.note === undefined ? '兵数史书未载' : st.note;
+    const txt = (st.moving ? '往' : foeAt && st.place === 'baima' ? '围' : st.near ? '逼近' : foeAt ? '至' : pl && pl.offmap ? '在' : '驻') + (pl ? pl.name : '') + (note ? '　' + note : '');
     if (txt !== L.txt || L.side !== st.side) { L.txt = txt; L.side = st.side; L.e.lastChild.textContent = txt; L.e.style.setProperty('--c', SIDECSS[st.side]); L.w = 0; }
     if (!L.w) measure(L);
     const b = T.box, cx = T.scr.x, w = L.w, h = L.h, yb = Math.max(T.ringY, b.y1) + 2, cy = (b.y0 + b.y1) / 2;

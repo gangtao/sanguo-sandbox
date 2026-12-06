@@ -85,6 +85,7 @@ export const CH = {
   tianfeng: { robe: 0x6f7d86, hat: 'scholar', beard: 'longw', wp: 'staff', brow: 'angry' },
   jushou: { robe: 0x7a8a72, hat: 'scholar', beard: 'goateeg' },
   zhangliao: { robe: 0xc04a36, hat: 'helmet', tass: 0xc8402e, wp: 'spear', armor: 1, horse: 0x6a5244, beard: 'must' },
+  liuyan: { robe: 0xb9503a, hat: 'guan', beard: 'goatee', sword: 1, trim: WHITE },
   officer: { robe: 0xd8a634, hat: 'helmet', tass: 0xd8a634, wp: 'sabre', armor: 1 },
 };
 const sideRobe = { cao: 0xcf6a52, yuan: 0xdcb04e, liu: 0x58ad9c };

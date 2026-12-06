@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { S, load, lerp, clamp, sst, actAt , focusAt, MAJOR } from './data.js';
 import { buildTerrain, T as TER, groundY } from './terrain.js';
-import { C, initCamera, resize, applyCamera, project, pan, zoom, focus } from './camera.js';
+import { C, initCamera, resize, applyCamera, project, pan, zoom, focus, camBeat } from './camera.js';
 import { buildTroops, updateTroops, TR } from './troops.js';
 import { buildStages, updateStages } from './stage.js';
 import { buildUI, updateHUD, layoutLabels, layoutMarks } from './ui.js';
@@ -13,10 +13,12 @@ let renderer, scene, amb, sun;
 const LIGHTS = {
   day: { amb: [1.0, 1.0, 1.0, 2.62], sun: [1.0, 0.98, 0.94, 0.62], dir: [-0.4, 1, 0.55], bg: [0.953, 0.922, 0.847] },
   dusk: { amb: [1.0, 0.975, 0.935, 2.58], sun: [1.0, 0.86, 0.68, 0.66], dir: [-1, 0.55, 0.35], bg: [0.953, 0.918, 0.84] },
+  dawn: { amb: [0.84, 0.86, 0.9, 2.56], sun: [1.0, 0.84, 0.7, 0.62], dir: [1, 0.5, 0.35], bg: [0.875, 0.868, 0.85] },
   night: { amb: [0.62, 0.68, 0.8, 2.45], sun: [0.6, 0.68, 0.85, 0.45], dir: [0.5, 1, 0.4], bg: [0.76, 0.78, 0.81] },
 };
 function setLight(t) {
-  const a = actAt(t), i = S.acts.indexOf(a), p = S.acts[i - 1] || a, k = sst(0, 2.6, t - a.start), L0 = LIGHTS[p.light], L1 = LIGHTS[a.light];
+  // 天光按节拍取（节拍可覆盖本段的天光，如“天亮时赶到”），换光时渐变
+  const b = camBeat(t), p = S.beats[b.gi - 1] || b, k = sst(0, 2.6, t - (b.i === 0 ? b.act.start : b.t0)), L0 = LIGHTS[p.light], L1 = LIGHTS[b.light];
   const m = (x, y) => x.map((v, j) => lerp(v, y[j], k)), am = m(L0.amb, L1.amb), su = m(L0.sun, L1.sun), d = m(L0.dir, L1.dir), bg = m(L0.bg, L1.bg);
   amb.color.setRGB(am[0], am[1], am[2]); amb.intensity = am[3]; sun.color.setRGB(su[0], su[1], su[2]); sun.intensity = su[3]; sun.position.set(d[0], d[1], d[2]);
   scene.background.setRGB(bg[0], bg[1], bg[2], THREE.SRGBColorSpace);
@@ -32,7 +34,7 @@ function frame(dt, snap) {
   const far = sst(200, 560, C.cur.d);
   for (const c of TER.cities) {
     c.scr ||= { x: 0, y: 0, ppu: 1 };
-    const p = c.p; c.g.visible = !(stage && Math.hypot(p.x - stage.vg.P.x, p.z - stage.vg.P.z) < 13);
+    const p = c.p; c.g.visible = !(stage && Math.hypot(p.x - stage.vg.P.x, p.z - stage.vg.P.z) < 24); // 戏台周围的城池图标一并收起，免得顶在人物头上
     project(p.x, c.g.position.y, p.z, c.scr);
     const F = focusAt(t), key = MAJOR.has(p.id) || F.places.has(p.id), px = (p.minor ? 9 : key ? 15 : 11) * (1 - .25 * far); // 全景时城池小，只有正在讲的和要地稍大
     if (far > .5 && p.minor && !F.places.has(p.id)) c.g.visible = false;

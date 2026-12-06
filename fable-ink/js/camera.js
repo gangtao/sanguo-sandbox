@@ -23,18 +23,21 @@ export function resize() {
   C.dW = d; C.zW = z;
 }
 function baseShot(b) {
-  if (b.vg) return { x: b.vg.P.x, z: b.vg.P.z - 0.9, d: 46 * Math.max(1, 1.25 / (C.W / (C.H + C.off))), p: 0.54 };
+  // 戏台：取景略偏台后、略拉远，让高的道具（楼橹、麾盖、土坡上的人）不顶到画面上沿
+  if (b.vg) return { x: b.vg.P.x, z: b.vg.P.z - 3.0 + (b.vg.cz || 0), d: 50 * Math.max(1, 1.25 / (C.W / (C.H + C.off))), p: 0.54 };
   const m = b.map, w = { x: 0, z: C.zW, d: C.dW };
   if (m === 'wide') return w;
   if (m === 'wide_east') return { x: Math.min(34, Math.max(0, (C.dW - 560) * 0.3 + 30)), z: C.zW, d: C.dW * 0.98 };
   if (m === 'river') return { x: X(114.36), z: Z(35.46), d: Math.min(C.dW, Math.max(250, 190 / (C.W / (C.H + C.off)))) };
   if (m.startsWith('field:')) { const p = S.P[m.slice(6)]; return { x: p.x, z: p.z + 3, d: 92 }; }
+  if (m.startsWith('mid:')) { const p = S.P[m.slice(4)]; return { x: p.x, z: p.z, d: 185 }; }
   return w;
 }
 function shot(b, t) {
   const s = baseShot(b), cs = b.i === 0 ? b.act.start : b.t0;
-  if (!b.vg && b.mvs && !b.map.startsWith('field')) {
-    let best = null; for (const m of b.mvs) if (m.e.len > 34 && (!best || m.e.len > best.e.len)) best = m;
+  if (!b.vg && b.mvs && !b.map.startsWith('field') && !b.map.startsWith('mid')) {
+    // 只跟图内的行军；进出图框的（去沛、去汝南）留在全景里看，不把镜头带到图框上
+    let best = null; for (const m of b.mvs) if (m.e.len > 34 && !S.P[m.e.place].offmap && !(m.e.from && S.P[m.e.from].offmap) && (!best || m.e.len > best.e.len)) best = m;
     if (best) {
       const e = best.e, w = sst(e.t - 0.2, e.t + 1.8, t) * (1 - sst(e.t1 + 0.6, e.t1 + 3.0, t)), st = tokenAt(best.o, t);
       s.x = lerp(s.x, clamp(st.x, -MAPW / 2, MAPW / 2), 0.8 * w); s.z = lerp(s.z, clamp(st.z, -MAPH / 2, MAPH / 2), 0.8 * w); s.d = lerp(s.d, clamp(e.len * 1.5, 170, s.d * 0.8), w);
