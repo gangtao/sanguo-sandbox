@@ -179,7 +179,13 @@ const BUILD = {
     s.actor(sol('cao', 'pike', 0), E, [[0, -7.6, 1.2, 35, 'idle']]); s.actor(sol('cao', 'flag', 1), E, [[0, -7.4, -3.4, 30, 'idle']]);
     s.actor(makeFigure('zhanghe', { wp: null }), M, [[0, 13, -0.4, -60, 'walk'], [0.36, 0.2, -0.3, -42, 'kneel']]);
     s.actor(makeFigure('gaolan', { wp: null }), M, [[0, 14.5, 2.2, -60, 'walk'], [0.42, 2.0, 2.6, -42, 'kneel']]);
-    [[5.2, -3.4], [6.4, -0.8], [5.6, 4.6], [8.4, 1.4], [8.2, -2.4]].forEach(([x, z], i) => s.actor(sol('yuan', 'none', i % 2), E, [[0, x + 12, z, -60, 'walk'], [0.42 + i * 0.03, x, z, -60, 'bow']]));
+    // 降兵先行礼，随后改旗易帜：黄衣黄旗换成曹军红衣红旗
+    const SW = 0.8;
+    [[5.2, -3.4], [6.4, -0.8], [5.6, 4.6], [8.4, 1.4], [8.2, -2.4], [7.2, 3.0]].forEach(([x, z], i) => {
+      const k = i === 5 ? 'flag' : 'none', t1 = 0.42 + i * 0.03;
+      s.actor(sol('yuan', k, i % 2), E, [[0, x + 12, z, -60, 'walk'], [t1, x, z, -60, 'bow'], [SW + i * 0.02, x, z, -60, 'bow', { vis: false }]]);
+      s.actor(sol('cao', k, i % 2), E, [[0, x, z, -60, 'idle', { vis: false }], [SW + i * 0.02, x, z, -60, i === 5 ? 'cheer' : 'idle']]);
+    });
   },
   burn(s) {
     s.prop(P.scrolls(), null, -6.2, 2.0, 1.1);

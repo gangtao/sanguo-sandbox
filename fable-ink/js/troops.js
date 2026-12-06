@@ -37,6 +37,7 @@ export function buildTroops(scene) {
   for (const o of Object.values(S.tok)) {
     const g = new THREE.Group(); G.add(g);
     const ring = new THREE.Mesh(ringGeo, ringMat(SIDE[o.side])); ring.renderOrder = -3; g.add(ring);
+    let turn = null; for (const bt of S.beats) for (const m of (bt.raw.moves || [])) if (m.id === o.id && m.side && m.side !== o.side) turn = m.side;
     const figs = [], ns = NS[o.size] || 2, leaders = LEADERS[o.id] || ['officer'];
     leaders.forEach((k, i) => { const f = makeFigure(k); f.slot = leaders.length === 1 ? [0, 0] : [i ? 0.62 : -0.5, i ? 0.25 : 0]; f.sc = i ? 0.9 : 1; f.lead = true; figs.push(f); });
     const slots = [];
@@ -47,8 +48,10 @@ export function buildTroops(scene) {
       else if (i === (CANOPY[o.id] ? 1 : 0)) kind = 'flag';
       else if (i % 3 === 2) kind = 'shield';
       const f = makeSoldier(o.side === 'liu' ? 'liu' : o.side, kind, i % 2); f.slot = sl; f.sc = 0.6; f.ph = i * 1.7; figs.push(f);
+      // 阵前倒戈（如张郃、高览降曹）：备一套新阵营的兵和旗，换边时改旗易帜
+      if (turn) { const a = makeSoldier(turn, kind, i % 2); a.slot = sl; a.sc = 0.6; a.ph = f.ph; a.fig.visible = false; f.alt = a; }
     });
-    for (const f of figs) g.add(f.fig);
+    for (const f of figs) { g.add(f.fig); if (f.alt) g.add(f.alt.fig); }
     // 行军箭头
     const N = 36, ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N * 6 + 3) * 3), 3));
     const am = new THREE.Mesh(ag, flatMat(SIDE[o.side], 0.42)); am.frustumCulled = false; am.renderOrder = -4; scene.add(am);
@@ -116,7 +119,8 @@ export function updateTroops(t, snap, hideAt) {
     T.g.position.set(T.x, gy, T.z);
     T.ring.scale.setScalar(T.rad); T.ring.position.y = 0.2; T.ring.material.uniforms.a.value = T.vis;
     if (T.side !== st.side) { T.side = st.side; T.ring.material.uniforms.c.value.set(SIDE[st.side]); }
-    for (const f of T.figs) {
+    for (const f0 of T.figs) {
+      let f = f0; if (f0.alt) { const u = st.side !== T.o.side; f0.fig.visible = !u; f0.alt.fig.visible = u; if (u) f = f0.alt; }
       const sl = f.slot, fs = s * f.sc;
       const sb = sl[1] - T.back;
       f.fig.position.set((sb * ux - sl[0] * uz) * s, 0, (sb * uz + sl[0] * ux) * s + (f.lead ? 0.2 * s : 0));
