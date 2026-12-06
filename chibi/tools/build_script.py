@@ -24,16 +24,16 @@ places = {
     'xinye': P('新野', 112.36, 32.52, offmap='north'),
     'fan': P('樊', 112.14, 32.10, camp='n', side='liu', minor=True),
     'xiangyang': P('襄阳', 112.14, 31.97, camp='s', side='jing'),
-    'changban': P('当阳长坂', 111.80, 30.86, camp='s'),
+    'changban': P('当阳长坂', 111.80, 30.86, camp='s', site=True),
     'jiangling': P('江陵', 112.19, 30.37, camp='n', side='jing'),
-    'hanjin': P('汉津', 112.60, 30.70, camp='w', minor=True),
+    'hanjin': P('汉津', 112.60, 30.70, camp='w', minor=True, site=True),
     'huarong': P('华容', 112.90, 30.13, camp='n', minor=True),
     'xiakou': P('夏口', 114.33, 30.51, camp='s', side='liu'),
-    'fankou': P('樊口', 114.86, 30.385, camp='s', minor=True),
+    'fankou': P('樊口', 114.86, 30.385, camp='s', minor=True, site=True),
     'chaisang': P('柴桑', 115.92, 29.67, camp='s', side='sun'),
     'baqiu': P('巴丘', 113.14, 29.40, camp='s', minor=True),
-    'wulin': P('乌林', 113.54, 29.96, camp='n'),
-    'chibi': P('赤壁', 113.68, 29.84, camp='s'),
+    'wulin': P('乌林', 113.54, 29.96, camp='n', site=True),
+    'chibi': P('赤壁', 113.68, 29.84, camp='s', site=True),
     'yiling': P('夷陵', 111.34, 30.72, camp='n', minor=True),
     'gongan': P('公安', 112.22, 30.01, camp='s', minor=True),
     'poyang': P('鄱阳', 116.6, 29.3, offmap='east'),
@@ -41,7 +41,7 @@ places = {
     'w_xiakou': P('', 114.29, 30.565, hidden=True), 'w_fankou': P('', 114.88, 30.415, hidden=True), 'w_chaisang': P('', 115.9, 29.735, hidden=True),
     'w_jl': P('', 112.215, 30.29, hidden=True), 'w_mid': P('', 113.615, 29.898, hidden=True), 'w_wulin': P('', 113.585, 29.905, hidden=True),
     'w_chibi': P('', 113.65, 29.895, hidden=True), 'w_yiling': P('', 111.36, 30.63, hidden=True), 'w_down': P('', 114.02, 30.07, hidden=True),
-    'jl_n': P('', 112.34, 30.42, hidden=True), 'jl_north': P('', 112.2, 30.62, hidden=True), 'chibi_rear': P('', 113.82, 29.9, hidden=True),
+    'jl_n': P('', 112.34, 30.42, hidden=True), 'cb_east': P('', 112.0, 30.8, hidden=True), 'jl_north': P('', 112.2, 30.62, hidden=True), 'chibi_rear': P('', 113.82, 29.9, hidden=True),
 }
 roads = [['fan', 'xiangyang'], ['xiangyang', 'changban'], ['changban', 'jiangling'], ['changban', 'hanjin'], ['xiangyang', 'hanjin'], ['jiangling', 'huarong'], ['huarong', 'wulin'], ['jiangling', 'yiling'], ['hanjin', 'jiangling']]
 geo = [
@@ -79,7 +79,7 @@ def act(id, title, date, seg, light, cause, beats): acts.append(dict(id=id, titl
 act('prologue', '曹操南下', '建安十三年（208）七月至九月', '十三年秋', 'overcast', '曹操平定了北方，回过头来，把矛头指向南边的荆州。', [
     B('建安十三年正月，打败了袁家、平定了北方的曹操回到邺城，挖了一座玄武池，专门用来练水军。', 'wudi', '十三年春正月，公還鄴，作玄武池以肄舟師', map='wide'),
     B('七月，曹操带兵南下打荆州。八月，荆州牧刘表病死，小儿子刘琮接了位，守在襄阳。投靠刘表的刘备，驻在汉水北岸的樊城。', 'wudi', '秋七月，公南征劉表。八月，表卒，其子琮代，屯襄陽，劉備屯樊', map='mid:xiangyang'),
-    B('刘琮手下的人都劝他投降。傅巽问他：“您觉得自己比刘备怎么样？”刘琮说：“我不如他。”傅巽说：“刘备要是挡不住曹操，您就保不住荆州；刘备要是挡得住，他也不会甘心在您手下。”', 'liubiao', '誠以劉備不足禦曹公乎，則雖保楚之地，不足以自存也；誠以劉備足禦曹公乎，則備不爲將軍下也'),
+    B('刘琮手下的人都劝他投降。傅巽问他：“您觉得自己比刘备怎么样？”刘琮说：“我不如他。”傅巽说：“刘备要是挡不住曹操，您就保不住荆州；刘备要是挡得住，他也不会甘心在您手下。”', 'liubiao', '誠以劉備不足禦曹公乎，則雖保楚之地，不足以自存也；誠以劉備足禦曹公乎，則備不爲將軍下也', map='field:xiangyang'),
     B('九月，曹操的大军到了新野，刘琮派人迎降。荆州没打一仗就换了主人。', 'wudi', '九月，公到新野，琮遂降', map='fit:xinye,xiangyang',
       moves=[mv('cao_main', at='xinye'), mv('cao_main', to='fan', stop=0.4, delay=0.5), mv('liucong', side='cao', delay=5)]),
 ])
@@ -95,10 +95,10 @@ act('changban', '长坂', '建安十三年九月', '九月', 'overcast', '刘琮
       moves=[mv('cao_main', to='xiangyang', fast=True, cross=True), mv('liucong', gone=True, delay=3), mv('cao_main', size=2, note='精骑五千（据先主传）'), mv('liubei', to='changban', delay=3, fast=True), mv('cao_main', to='changban', fast=True, stop=0.93)],
       fx=[dict(type='battle', at='changban', delay=9, dur=6)]),
     B('曹军骑兵冲进人群。刘备丢下妻子儿女，和诸葛亮、张飞、赵云等几十个人骑马逃走，跟着他的百姓和车辆大都落到曹军手里。', 'xianzhu', '先主棄妻子，與諸葛亮、張飛、趙雲等數十騎走，曹公大獲其人眾輜重', map='field:changban', hold=11,
-      moves=[mv('liubei', size=1, note='数十骑走（据先主传）'), mv('lusu', to='changban', fast=True)]),
+      moves=[mv('liubei', size=1, note='数十骑走（据先主传）'), mv('lusu', to='cb_east', fast=True), mv('liubei', to='cb_east', fast=True, delay=1.5)]),
     B('乱军里，赵云怀里抱着刘备的幼子，一路护着甘夫人，把母子二人都救了出来。这个孩子，就是后来的后主刘禅。', 'zhaoyun', '雲身抱弱子，即後主也，保護甘夫人，即後主母也，皆得免難', hold=11),
     B('张飞带二十个骑兵断后。他守在河边，拆了桥，瞪着眼、横着矛大喊：“我就是张益德，过来决一死战！”曹军没有一个敢上前。', 'zhangfei', '飛據水斷橋，瞋目橫矛曰：「身是張益德也，可來共決死！」敵皆無敢近者', hold=13),
-    B('就在当阳长坂，鲁肃赶到了。他转达孙权的意思，劝刘备和江东联手。刘备非常高兴。', 'lusu', '到當陽長阪，與備會，宣騰權旨，及陳江東強固，勸備與權並力。備甚歡悅', map='mid:changban'),
+    B('就在当阳长坂，鲁肃赶到了。他转达孙权的意思，劝刘备和江东联手。刘备非常高兴。', 'lusu', '到當陽長阪，與備會，宣騰權旨，及陳江東強固，勸備與權並力。備甚歡悅', map='field:cb_east'),
     B('刘备斜插向东，赶到汉津渡口，正好接上关羽的船队。过了汉水，又遇到刘表的长子、江夏太守刘琦带着一万多人来接应，大家一起到了夏口。', 'xianzhu', '先主斜趨漢津，適與羽船會，得濟沔，遇表長子江夏太守琦眾萬餘人，與俱到夏口', map='fit:changban,hanjin,xiakou',
       moves=[mv('liubei', to='hanjin', fast=True), mv('lusu', to='hanjin', fast=True, delay=0.4), mv('guanyu', to='w_hanjin', river='han', fast=True), mv('liuqi', to='w_hanmid', river='han', boat=True, delay=1),
              mv('lusu', gone=True, delay=4.2), mv('liubei', to='xiakou', river='han', boat=True, delay=5), mv('guanyu', to='w_xiakou', river='han', delay=5.4), mv('liuqi', to='xiakou', river='han', delay=7.5), mv('liuqi', boat=False, delay=13.6), mv('liubei', boat=False, delay=11.1),
@@ -113,7 +113,7 @@ act('alliance', '孙刘联手', '建安十三年冬', '冬', 'overcast', '曹操
     B('孙权一下站了起来：“我不能拿整个江东、十万兵马去受别人摆布！”诸葛亮接着给他算账：刘备和刘琦手里还有两万人；曹军远道而来，早就累坏了；北方人又不会打水仗。', 'zhuge', '吾不能舉全吳之地，十萬之眾，受制於人', hold=13),
     B('曹操的信也到了：“我带着八十万水军，要和将军在吴地一起打猎。”孙权拿给大家看，个个吓得变了脸色。张昭等人都劝他迎接曹操。', 'jb_wuzhu', '今治水军八十万众，方与将军会猎於吴', hold=13),
     B('只有鲁肃一句话不说。孙权起身去更衣，鲁肃追到屋檐下，说：“我鲁肃可以投降曹操，回去照样有官做；将军您投降了，能到哪里去？”孙权叹了口气：“你说的，正是我想的。”', 'lusu', '今肅可迎操耳，如將軍，不可也', hold=14),
-    B('鲁肃劝孙权把周瑜召回来。周瑜说：“曹操名义上是汉朝的丞相，其实是汉朝的贼。北方人丢下战马来坐船，天又冷，水土不服，一定会生病。给我三万精兵，我替将军打败他！”', 'zhouyu', '瑜請得精兵三萬人，進住夏口，保為將軍破之', hold=14),
+    B('鲁肃劝孙权把周瑜召回来。周瑜一到就说：“曹操名义上是汉朝的丞相，其实是汉朝的贼。北方人丢下战马来坐船，天又冷，水土不服，一定会生病。给我三万精兵，我替将军打败他！”', 'zhouyu', '瑜請得精兵三萬人，進住夏口，保為將軍破之', hold=14),
     B('孙权拔出刀，一刀砍在面前的桌案上：“谁再敢说迎接曹操，就和这张桌子一样！”', 'jb_zhouyu', '權拔刀斫前奏案曰：「諸將吏敢復有言當迎操者，與此案同！」', hold=10),
     B('孙权派周瑜、程普做左右都督，鲁肃帮着出谋划策，带三万水军逆江而上，去和刘备会合。', 'zhuge', '即遣周瑜、程普、魯肅等水軍三萬，隨亮詣先主，并力拒曹公', map='fit:xiakou,chaisang',
       moves=[mv('zhouyu', at='w_chaisang'), mv('zhouyu', to='w_fankou', river='jiang', stop=0.55, delay=1)]),
@@ -145,7 +145,7 @@ act('fire', '火烧乌林', '建安十三年冬', '冬', 'harsh', '诈降的信�
       moves=[mv('cao_fleet', gone=True, delay=6)], fx=[dict(type='fire', at='wulin', big=True, delay=3)]),
     B('周瑜带着精兵紧跟在后面，战鼓擂得震天响，一路杀过来。曹军全线崩溃。', 'jb_zhouyu', '瑜等率輕銳尋繼其後，雷鼓大進，北軍大壞，曹公退走', hold=11,
       moves=[mv('zhouyu', to='w_wulin', fast=True)]),
-    B('混战里，黄盖中了一箭，掉进冰冷的江水。吴军把他捞上来，却没认出是谁，把他扔在厕所里的一张床上。黄盖拼着力气喊了一声韩当。韩当听出来了：“这是公覆的声音！”流着泪给他换下湿衣服，黄盖才保住了命。', 'wushu', '蓋爲流矢所中，時寒墮水，爲吳軍人所得，不知其蓋也，置廁牀中。蓋自彊以一聲呼韓當', hold=15),
+    B('混战里，黄盖中箭掉进冰冷的江水。吴军把他捞上来，没认出是谁，扔在厕所里的床上。黄盖拼力喊了一声韩当。韩当听出来了：“是公覆的声音！”流着泪给他换下湿衣服，才保住了命。', 'wushu', '蓋爲流矢所中，時寒墮水，爲吳軍人所得，不知其蓋也，置廁牀中。蓋自彊以一聲呼韓當', hold=15),
 ])
 act('huarong', '华容道', '建安十三年冬', '冬', 'overcast', '船烧光了。曹操只能丢下水路，带着残兵从陆上往江陵退。', [
     B('曹操把剩下的船也烧了，带兵从华容道步行往回撤。这条路要穿过一大片沼泽，到处是烂泥，走不通，天又刮着大风。', 'shanyang', '引軍從華容道步歸，遇泥濘，道不通，天又大風', map='fit:wulin,huarong,jiangling',
@@ -178,25 +178,25 @@ act('epilogue', '鼎足之势', '建安十四年（209）', '十四年', 'harsh'
     B('孙权任命周瑜做南郡太守，驻在江陵。刘备驻在长江对岸的公安，又向南收了武陵、长沙、桂阳、零陵四个郡，总算有了自己的地盘。', 'wuzhu', '權以瑜為南郡太守。劉備表權行車騎將軍，領徐州牧。備領荊州牧，屯公安', map='fit:jiangling,gongan,baqiu',
       moves=[mv('zhouyu', to='jiangling'), mv('liubei', to='gongan', fast=True), mv('liubei', size=3, note='领荆州牧　屯公安（据吴主传）', delay=5)]),
     B('曹操后来写信给孙权说：“赤壁那一仗，正赶上闹瘟疫，是我自己烧了船撤退的，白白让周瑜得了这个名声。”', 'jb_zhouyu', '赤壁之役，值有疾病，孤燒船自退，橫使周瑜虛獲此名', map='wide'),
-    B('诸葛亮在柴桑对孙权说过：“曹军一败，必定退回北方。这样荆州和东吴的势力就强了，三足鼎立的局面也就成了。”', 'zhuge', '操軍破，必北還，如此則荊、吳之勢彊，鼎足之形成矣', map='wide', hold=10,
+    B('诸葛亮在柴桑对孙权说过：“曹军一败，必定退回北方。这样荆州和东吴的势力就强了，三足鼎立的局面也就成了。”', 'zhuge', '操軍破，必北還，如此則荊、吳之勢彊，鼎足之形成矣', map='wide', hold=10, follow=False,
       moves=[mv('guanyu', to='jl_north', cross=True, slow=True)]),
 ])
 
 stages = [
-    dict(id='changban', act='changban', b0=5, b1=7, place='changban'),
+    dict(id='changban', act='changban', b0=5, b1=7, place='changban', cz=-1.6),
     dict(id='chaisang', act='alliance', b0=1, b1=6, place='chaisang', cz=-1.2),
     dict(id='fankou', act='meet', b0=1, b1=1, place='w_fankou', cz=-1.5),
     dict(id='huanggai', act='plan', b0=0, b1=1, place='chibi', cz=-1.0),
     dict(id='fire', act='fire', b0=1, b1=5, place='w_wulin', cz=-2.0),
     dict(id='huarong', act='huarong', b0=1, b1=2, place='huarong'),
-    dict(id='niujin', act='jiangling', b0=1, b1=2, place='jiangling', cz=-3.2),
-    dict(id='zhouyu', act='jiangling', b0=6, b1=7, place='jl_n', cz=-1.0),
+    dict(id='niujin', act='jiangling', b0=1, b1=2, place='jiangling', cz=-4.4),
+    dict(id='zhouyu', act='jiangling', b0=6, b1=7, place='jl_n', cz=-2.4),
 ]
 marks = [['刘琮降', 'prologue', 3], ['长坂追击', 'changban', 4], ['据水断桥', 'changban', 7], ['到夏口', 'changban', 9], ['诸葛亮使吴', 'alliance', 1], ['拔刀斫案', 'alliance', 6],
          ['樊口会师', 'meet', 1], ['初战赤壁', 'meet', 4], ['黄盖献计', 'plan', 0], ['诈降书', 'plan', 2], ['火烧乌林', 'fire', 2], ['华容道', 'huarong', 1], ['曹操北还', 'huarong', 4],
          ['曹仁救牛金', 'jiangling', 2], ['夷陵解围', 'jiangling', 5], ['周瑜中箭', 'jiangling', 6], ['曹仁弃城', 'jiangling', 8]]
 edges = [
-    dict(name='宛 · 许（曹操）', side='cao', dir='north', lon=112.36, from_=['prologue', 0], to=['changban', 4]),
+    dict(name='宛 · 许（曹操）', side='cao', dir='north', lon=112.36, from_=['prologue', 0], to=['changban', 0]),
     dict(name='鄱阳（周瑜出使在外）', side='sun', dir='east', lat=29.45, from_=['alliance', 0], to=['alliance', 7]),
     dict(name='武陵 长沙 桂阳 零陵', side='liu', dir='south', lon=112.0, from_=['epilogue', 0], to=None),
     dict(name='曹操北还', side='cao', dir='north', lon=112.36, from_=['huarong', 4], to=['jiangling', 1]),

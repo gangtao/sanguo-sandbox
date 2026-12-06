@@ -42,7 +42,7 @@ function baseShot(b) {
 }
 function shot(b, t) {
   const s = baseShot(b), cs = b.i === 0 ? b.act.start : b.t0;
-  if (!b.vg && b.mvs && !b.map.startsWith('field') && !b.map.startsWith('mid')) {
+  if (!b.vg && b.mvs && b.raw.follow !== false && !b.map.startsWith('field') && !b.map.startsWith('mid')) {
     // 只跟图内的行军；进出图框的（去沛、去汝南）留在全景里看，不把镜头带到图框上
     let best = null; for (const m of b.mvs) if (m.e.len > 34 && !b.map.startsWith('fit') && !S.P[m.e.place].offmap && !(m.e.from && S.P[m.e.from].offmap) && (!best || m.e.len > best.e.len)) best = m;
     if (best) {

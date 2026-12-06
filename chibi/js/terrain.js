@@ -104,11 +104,8 @@ export async function buildTerrain(scene) {
   for (let i = 1; i < 36; i++) { g.fillRect(mx + mw * i / 36 - 0.7, my - 16, 1.4, 11); g.fillRect(mx + mw * i / 36 - 0.7, my + mh + 5, 1.4, 11); }
   for (let i = 1; i < 26; i++) { g.fillRect(mx - 16, my + mh * i / 26 - 0.7, 11, 1.4); g.fillRect(mx + mw + 5, my + mh * i / 26 - 0.7, 11, 1.4); }
   g.fillStyle = 'rgba(52,44,38,0.78)'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '54px WK, serif'; g.fillText(S.D.mapTitle, cw / 2, my - 16 - 62);
-  g.font = '26px WK, serif'; g.fillStyle = 'rgba(52,44,38,0.6)'; g.fillText(S.D.mapSub, cw / 2, my + mh + 16 + 44);
-  g.textAlign = 'left'; g.strokeStyle = 'rgba(160,118,78,0.8)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(mx, my + mh + 104); g.lineTo(mx + 70, my + mh + 104); g.stroke();
-  g.fillText('陆路（推测走向）', mx + 84, my + mh + 104);
-  g.fillStyle = '#b9d9de'; g.fillRect(mx + 420, my + mh + 96, 70, 16); g.fillStyle = 'rgba(52,44,38,0.6)'; g.fillText('江河（按今河道，与汉代不尽相同）', mx + 504, my + mh + 104);
+  g.font = '54px WK, serif'; g.fillText(S.D.mapTitle, cw / 2, my - 16 - 76);
+  g.font = '26px WK, serif'; g.fillStyle = 'rgba(52,44,38,0.6)'; g.fillText(S.D.mapSub, cw / 2, my - 16 - 20);
 
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   // 细纸纹（重复贴在地表）
@@ -185,7 +182,7 @@ function cityGeo(side, minor) {
 }
 function buildCities(scene) {
   for (const p of Object.values(S.P)) {
-    if (p.offmap || p.hidden) continue;
+    if (p.offmap || p.hidden || p.site) continue;
     const g = new THREE.Group(), m = mk(cityGeo(p.side, p.minor), OUT_MID);
     g.add(m); g.position.set(p.x, groundY(p.x, p.z) + 0.05, p.z); scene.add(g);
     T.cities.push({ p, g, m, nat: p.minor ? 1.0 : 1.3 });
