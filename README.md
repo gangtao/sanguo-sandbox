@@ -38,7 +38,6 @@
   - `check_quotes.py`：引文逐字核对《三国志》原文；
   - `narration_plain.py`：解说口语化改写；
   - `bake_map.py`：烘焙地形。
-- `.github/workflows/pages.yml`：推到 `main` 后自动发布 GitHub Pages（只发网页需要的文件）。
 
 ## 本地运行
 
@@ -68,4 +67,4 @@ python3 yiling/tools/check_quotes.py <原文目录>
 
 ## 发布 GitHub Pages
 
-首次需要在仓库 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**。之后每次推到 `main`，工作流会自动发布到 https://gangtao.github.io/sanguo-sandbox/ 。
+Pages 设置为从 `main` 分支根目录发布（根目录有 `.nojekyll`，原样发布不经 Jekyll）。推到 `main` 后几分钟内自动更新到 https://gangtao.github.io/sanguo-sandbox/ 。新增战役时，在首页 `index.html` 加一张卡片、在 `assets/` 放封面，并在 README 的表格里加一行。
