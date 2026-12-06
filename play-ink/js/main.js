@@ -136,7 +136,7 @@ for (const id in P) {
   const p = P[id], [x, z] = placeXZ(id), big = ['xu', 'ye'].includes(id), minor = !!p.minor || MINOR.includes(id), site = !!SITES[id];
   const name = p.offmap ? (p.offmap === 'east' ? p.name + ' →' : p.name + ' ↓') : p.name;
   let icon = null;
-  if (!p.offmap && !['wuchao', 'gushi'].includes(id)) { const half = (S.TOWN[id] ?? 140) || 200, g = new THREE.Mesh(cityIconGeo(p.side, big), cityMat); g.castShadow = true; g.position.set(x, hAt(x, z), z); scene.add(g); icon = { g, half, k: big ? .019 : minor ? .011 : .015 }; ICONS.push(icon); }
+  if (!p.offmap && !['wuchao', 'gushi'].includes(id)) { const half = (S.TOWN[id] ?? 140) || 200, g = new THREE.Mesh(cityIconGeo(p.side, big), cityMat); g.castShadow = true; g.position.set(x, hAt(x, z), z); scene.add(g); icon = { g, half, k: big ? .013 : minor ? .0075 : .0095 }; ICONS.push(icon); }
   groundLabel(name, x, z, { size: 96, icon, k: big ? .04 : minor ? .026 : .033, pri: big ? 70 : minor ? 40 : site ? 65 : 55, minD: site ? 2600 : 1500, maxD: minor ? 160000 : 1e9, focus: { x, z, d: big ? 3200 : site ? 3600 : 1800 } });
 }
 for (const [k, lo, la] of [['河（汉代故道）', 113.62, 35.05], ['济水', 114.65, 35.14], ['官渡水', 114.5, 34.71], ['太行山', 113.55, 35.95], ['嵩山', 113.05, 34.45], ['圃田泽', 113.82, 34.77], ['颍水', 113.4, 34.27]]) {
@@ -546,7 +546,7 @@ function overlays(t, dist) {
     if (show !== c.on) { c.el.style.display = show ? 'block' : 'none'; c.on = show; }
   }
   for (const G of GR) { const on = t >= G.t0 && t < G.t1, dc = cam.position.distanceTo(G.m.position); G.s = Math.max(1, dc * .0016); G.m.scale.setScalar(G.s); G.m.position.set(G.x + 5 * G.s * 2.2, hAt(G.x, G.z), G.z - 5 * G.s * 1.2); G.m.visible = on && dc * .0016 > 1.2; }
-  for (const I of ICONS) { const dc = cam.position.distanceTo(I.g.position), sc = dc * I.k; I.g.visible = sc > I.half * 1.25; I.s = Math.max(sc, I.half); I.g.scale.setScalar(I.s); if (I.s > I.half * 1.01) { const p = I.g.position, cy = Math.atan2(cam.position.x - p.x, cam.position.z - p.z), cp = Math.asin(cl((cam.position.y - p.y) / Math.max(1, dc), -1, 1)); I.g.rotation.set(-Math.max(0, cp - .35) * .8, cy, 0, 'YXZ'); } else I.g.rotation.set(0, 0, 0); } // Q 版城池远看时转向镜头、后仰，能看到城门
+  for (const I of ICONS) { const dc = cam.position.distanceTo(I.g.position), sc = dc * I.k; I.g.visible = true; I.s = Math.max(sc, I.half); I.g.scale.setScalar(I.s); if (I.s > I.half * 1.01) { const p = I.g.position, cy = Math.atan2(cam.position.x - p.x, cam.position.z - p.z), cp = Math.asin(cl((cam.position.y - p.y) / Math.max(1, dc), -1, 1)); I.g.rotation.set(-Math.max(0, cp - .35) * .8, cy, 0, 'YXZ'); } else I.g.rotation.set(0, 0, 0); } // Q 版城池远看时转向镜头、后仰，能看到城门
   const cs = Math.cos(yawC), sn = Math.sin(yawC);
   for (const L of GL) {
     L.rect = null;
