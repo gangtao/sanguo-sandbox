@@ -89,7 +89,7 @@ export async function buildTerrain(scene) {
   g.computeVertexNormals();
   // 水墨舆图：平原留纸色，山按高度和坡度染淡墨、石青；不用卫星底图
   const col = [], c = new THREE.Color(), nrm = g.attributes.normal;
-  const PAPER = new THREE.Color('#f1e9d6'), PLAIN = new THREE.Color('#e6dcc2'), HILL = new THREE.Color('#b9b8a6'), PEAK = new THREE.Color('#6f7a7a');
+  const PAPER = new THREE.Color('#f1e9d6'), PLAIN = new THREE.Color('#e6dcc2'), HILL = new THREE.Color('#d2cebb'), PEAK = new THREE.Color('#a3aaa4');
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i), sl = 1 - nrm.getY(i), x = p.getX(i), z = p.getZ(i);
     const n = Math.sin(x * .00021 + z * .00013) * Math.sin(x * .00007 - z * .00019);
@@ -186,12 +186,12 @@ void main(){
  if(sky){col=vec3(1.)*(.965+.06*pS.r);}
  else{col=clamp(c0.rgb,0.,1.);col=pow(col,vec3(1./2.2));float l=dot(col,vec3(.3,.59,.11));
   col=mix(vec3(.16,.15,.15)+col*.3,col,smoothstep(.03,.38,l));col=mix(col,vec3(l),ch>.5?.05:.18);
-  col*=mix(1.,.82+.36*nz.r,ch>.5?.4:1.);col*=1.-.18*smoothstep(.5,.85,nl.g)*(ch>.5?.3:1.);
-  float fb=smoothstep(.62,.9,nz.b)*(ch>.5?.12:.35)*(1.-l*.4);col=mix(col,vec3(1.),fb);
+  col*=mix(1.,.94+.12*nz.r,ch>.5?.4:1.);col*=1.-.07*smoothstep(.5,.85,nl.g)*(ch>.5?.3:1.);
+  float fb=smoothstep(.7,.95,nz.b)*(ch>.5?.08:.12)*(1.-l*.4);col=mix(col,vec3(1.),fb);
   fog=smoothstep(cdist*1.6,cdist*3.2,length(P-camP))*.9;col=mix(col,vec3(1.),fog);}
  col*=PAPER;
  float la=e*(nearC>.5?.95:mix(.35,1.,smoothstep(.18,.5,nz.b))*mix(.7,1.,nl.r))*(1.-fog);
- vec3 ink=nearC>.5?vec3(.09,.08,.08):vec3(.16,.16,.17);col=mix(col,ink,clamp(la,0.,1.));
+ vec3 ink=nearC>.5?vec3(.09,.08,.08):vec3(.16,.16,.17);col=mix(col,ink,clamp(la*(nearC>.5?1.:.55),0.,1.));
  if(grade>1.5)col*=vec3(.80,.84,.94);else if(grade>.5)col*=vec3(1.02,.98,.9);
  vec2 q=vUv-.5;col*=1.-.18*pow(length(q)*1.35,3.);
  gl_FragColor=vec4(col,1.);}`, depthTest: false, depthWrite: false,
