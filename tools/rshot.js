@@ -8,7 +8,7 @@ const VENDOR = '/home/user/sandbox/three';
   p.on('console', m => m.type() === 'error' && console.log('console:', m.text()));
   p.on('pageerror', e => console.log('pageerror:', e.message));
   await p.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', r => { const rel = r.request().url().split('three@0.170.0/')[1]; r.fulfill({ path: path.join(VENDOR, rel), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); });
-  await p.goto('http://127.0.0.1:8766/fable-ink/index.html?shot=1', { waitUntil: 'load' });
+  await p.goto('http://127.0.0.1:8766/play/index.html?shot=1', { waitUntil: 'load' });
   await p.waitForFunction(() => window.__info, null, { timeout: 300000 });
   const beats = await p.evaluate(async () => { const m = await import('./js/data.js'); return m.S.beats.map(b => ({ a: b.act.id, i: b.i, t0: b.t0, t1: b.t1, as: b.act.start, vg: b.vg ? b.vg.id : '', map: b.map, text: b.text })); });
   const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });

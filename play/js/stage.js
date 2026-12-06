@@ -175,7 +175,7 @@ const BUILD = {
   },
   surrender(s) {
     s.prop(P.canopy(SIDE.cao), null, -5.6, -1.8);
-    s.actor(makeFigure('caocao'), M, [[0, -3.9, 0.3, 48, 'idle'], [0.56, -3.9, 0.3, 48, 'laugh']]);
+    s.actor(makeFigure('caohong'), M, [[0, -3.9, 0.3, 48, 'idle'], [0.56, -3.9, 0.3, 48, 'laugh']]); // 史书：张郃、高览攻曹洪守的大营，闻乌巢破而来降，曹操此时尚在乌巢
     s.actor(sol('cao', 'pike', 0), E, [[0, -7.6, 1.2, 35, 'idle']]); s.actor(sol('cao', 'flag', 1), E, [[0, -7.4, -3.4, 30, 'idle']]);
     s.actor(makeFigure('zhanghe', { wp: null }), M, [[0, 13, -0.4, -60, 'walk'], [0.36, 0.2, -0.3, -42, 'kneel']]);
     s.actor(makeFigure('gaolan', { wp: null }), M, [[0, 14.5, 2.2, -60, 'walk'], [0.42, 2.0, 2.6, -42, 'kneel']]);
