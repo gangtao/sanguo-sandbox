@@ -1,7 +1,7 @@
 {
  "title": "夷陵之战",
  "span": "建安二十四年冬（219）至章武三年夏（223）",
- "note": "一条连贯时间轴。引文逐字摘自《三国志》含裴注（GitHub alexamies/chinesenotes.com 语料）。地名经纬度为今地近似，长江等河道沿真实高程的谷底走；猇亭、马鞍山、涿乡、夷陵道、章乡的位置是学界推测。",
+ "note": "一条连贯时间轴。引文逐字摘自《三国志》含裴注（GitHub alexamies/chinesenotes.com 语料）。地名经纬度为今地近似，长江等河道沿真实高程的谷底走；猇亭、马鞍山、涿乡、夷陵道、章乡、夔道的位置是推测。",
  "sources": {
   "xianzhu": "《三国志·蜀书·先主传》",
   "luxun": "《三国志·吴书·陆逊传》",
@@ -201,6 +201,21 @@
    "lon": 109.0,
    "lat": 31.3,
    "offmap": "west"
+  },
+  "jiangzhou": {
+   "name": "江州",
+   "lon": 109.0,
+   "lat": 30.55,
+   "offmap": "west"
+  },
+  "kuidao": {
+   "name": "夔道",
+   "lon": 110.36,
+   "lat": 31.04,
+   "side": null,
+   "bank": "n",
+   "minor": 1,
+   "level": "推测"
   },
   "wuchang": {
    "name": "武昌",
@@ -562,7 +577,13 @@
      "text": "章武元年四月，刘备在成都称帝，要亲自带兵打孙权。大臣们纷纷劝阻。赵云说：“国贼是曹操，不是孙权。”刘备不听。",
      "src": "yunbie",
      "quote": "國賊是曹操，非孫權也，且先滅魏，則吳自服",
-     "map": "wide"
+     "map": "wide",
+     "moves": [
+      {
+       "id": "liubei",
+       "at": "chengdu"
+      }
+     ]
     },
     {
      "text": "张飞本该带一万人从阆中出发会合。临出发，他被部下张达、范强杀了，凶手带着他的人头顺江投了孙权。刘备一听说张飞营里有急报送来，就叹道：“唉，飞死了！”",
@@ -582,11 +603,6 @@
        "id": "sunquan",
        "gone": true,
        "delay": 6
-      },
-      {
-       "id": "liubei",
-       "at": "chengdu",
-       "delay": 3
       },
       {
        "id": "liubei",
@@ -748,7 +764,6 @@
      "text": "黄权劝刘备：“吴人能打，我们的水军顺流而下，进去容易，退回来难。让我打头阵，陛下在后面坐镇。”刘备不听，派他带江北的兵去防魏国，自己留在江南。",
      "src": "huangquan",
      "quote": "吳人悍戰，又水軍順流，進易退難，臣請為先驅以當寇，陛下宜為後鎮",
-     "map": "front",
      "moves": [
       {
        "id": "huangquan",
@@ -829,7 +844,7 @@
       },
       {
        "id": "shamoke",
-       "to": "zhuoxiang",
+       "to": "maanshan",
        "delay": 9.5
       }
      ]
@@ -975,7 +990,7 @@
    "date": "章武二年闰六月",
    "seg": "闰六月",
    "light": "dusk",
-   "cause": "相持了七八个月，陆逊说，时候到了。",
+   "cause": "两军耗了大半年，陆逊说，时候到了。",
    "beats": [
     {
      "text": "将领们反倒不想打了：“要打该趁早。现在让他深入五六百里，险要都被他守牢了，打也白打。”陆逊说：“他刚来时想得周全，碰不得。如今待久了，兵疲了，气泄了，破敌就在今天。”",
@@ -1121,19 +1136,28 @@
        "id": "luxun",
        "to": "maanshan",
        "delay": 2,
-       "stop": 0.78
+       "off": [
+        9,
+        5
+       ]
       },
       {
        "id": "handang",
        "to": "maanshan",
        "delay": 3,
-       "stop": 0.7
+       "off": [
+        8,
+        -7
+       ]
       },
       {
        "id": "panzhang",
        "to": "maanshan",
        "delay": 3.5,
-       "stop": 0.74
+       "off": [
+        -9,
+        -5
+       ]
       },
       {
        "id": "zhuran",
@@ -1144,7 +1168,10 @@
        "id": "sunhuan",
        "to": "maanshan",
        "delay": 4,
-       "stop": 0.55
+       "off": [
+        -6,
+        9
+       ]
       }
      ]
     },
@@ -1188,18 +1215,17 @@
       },
       {
        "id": "sunhuan",
-       "to": "zigui",
-       "delay": 3,
-       "fast": 1,
-       "stop": 0.86,
-       "bank": "s"
+       "to": "kuidao",
+       "delay": 1,
+       "fast": 1
       },
       {
        "id": "liubei",
        "to": "wu",
-       "delay": 6,
+       "delay": 6.5,
        "fast": 1,
-       "stop": 0.5
+       "stop": 0.72,
+       "bow": 0.42
       },
       {
        "id": "luxun",
@@ -1319,7 +1345,7 @@
       },
       {
        "id": "zhaoyun",
-       "at": "chengdu",
+       "at": "jiangzhou",
        "delay": 5
       },
       {
@@ -1403,7 +1429,7 @@
       {
        "id": "wei",
        "to": "jiangling",
-       "stop": 0.84
+       "stop": 0.93
       }
      ],
      "fx": [
@@ -1437,15 +1463,20 @@
      "text": "成都的诸葛亮叹息：“法正要是还活着，一定能拦住主上，不让他东征；就算去了，也不会败成这样。”",
      "src": "fazheng",
      "quote": "法孝直若在，則能制主上，令不東行；就復東行，必不傾危矣",
+     "map": "wide",
      "moves": [
       {
        "id": "zhaoyun",
-       "to": "chengdu"
+       "to": "jiangzhou"
       },
       {
        "id": "zhaoyun",
        "gone": true,
        "delay": 6
+      },
+      {
+       "id": "zhuge",
+       "at": "chengdu"
       }
      ]
     }
@@ -1465,10 +1496,6 @@
      "quote": "三年春二月，丞相亮自成都到永安",
      "map": "mid:baidi",
      "moves": [
-      {
-       "id": "zhuge",
-       "at": "chengdu"
-      },
       {
        "id": "zhuge",
        "to": "baidi"

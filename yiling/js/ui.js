@@ -29,7 +29,7 @@ export function buildUI(api) {
   for (const [name, cls, pts] of geo) { const e = el('div', 'lb geo ' + cls, L, name); UI.geo.push({ e, pts, w: 0, h: 0, sm: cls.includes('sm') }); }
   const EX = MAPW / 2 + 9, SZ = MAPH / 2 + 9, bt = (a, i) => S.acts.find(x => x.id === a).beats[i], P = S.P;
   const edges = [['樊城 · 襄阳', 'wei', 'north', P.xiangyang.x, -SZ, 0, S.acts[1].start],
-    ['成都', 'shu', 'west', -EX, P.chengdu.z, S.acts[1].start, 1e9], ['阆中 · 张飞', 'shu', 'west', -EX, P.langzhong.z, bt('march', 1).t0, bt('march', 2).t0],
+    ['成都', 'shu', 'west', -EX, P.chengdu.z, S.acts[1].start, 1e9], ['江州', 'shu', 'west', -EX, P.jiangzhou.z, bt('after', 2).t0, bt('after', 3).t0], ['阆中 · 张飞', 'shu', 'west', -EX, P.langzhong.z, bt('march', 1).t0, bt('march', 2).t0],
     ['武昌 · 孙权', 'wu', 'east', EX, P.wuchang.z, bt('march', 2).t0 + 6, 1e9], ['武陵 · 五溪蛮夷', 'shu', 'south', P.wuling.x, SZ, bt('march', 4).t0, bt('after', 2).t0],
     ['魏 · 曹丕', 'wei', 'north', P.xiangyang.x, -SZ, bt('march', 5).t0, 1e9]];
   for (const [name, side, dir, x, z, t0, t1] of edges) { const e = el('div', 'lb edge ' + dir, L); e.style.setProperty('--c', SIDECSS[side]); el('span', '', e, name); el('em', '', e); UI.edge.push({ e, x, z, t0, t1, dir, w: 0, h: 0 }); }
@@ -121,6 +121,7 @@ export function layoutLabels(act, stage, t, snap) {
   for (const T of act) {
     const L = UI.tok[T.o.id], st = T.st, pl = S.P[st.place];
     const hot = near || st.moving || F.toks.has(T.o.id);
+    if (far > .6 && !hot) { hide(L); continue; } // 全景只给正在讲的部队挂名牌，其余只留小人
     if (L.hot !== hot) { L.hot = hot; L.e.classList.toggle('slim', !hot); L.w = 0; }
     const note = st.note === undefined ? '兵数史书未载' : st.note;
     const txt = '';  // 用户 12-06：标签不写兵数，只写主将名；兵力和出处放在悬停提示里

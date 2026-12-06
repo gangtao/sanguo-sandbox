@@ -102,9 +102,9 @@ function buildTokens() {
     else if (m.to) {
       const p = S.P[m.to], c = cur[m.id]; T = Math.max(T, last[m.id]);
       const dur = m.fast ? 4 : m.slow ? 9 : 6, st = m.stop || 1;
-      const ex = lerp(c.x, p.x, st), ez = lerp(c.z, p.z, st);
-      const dx = ex - c.x, dz = ez - c.z, sg = hash(b.gi * 7 + o.idx) > 0.5 ? 1 : -1, bow = Math.hypot(dx, dz) > 30 ? 0.1 * sg : 0;
-      const e = { k: 'to', t: T, t1: T + dur, x0: c.x, z0: c.z, x: ex, z: ez, cx: (c.x + ex) / 2 - dz * bow, cz: (c.z + ez) / 2 + dx * bow, len: Math.hypot(dx, dz), place: m.to, from: c.place, near: st < 1, night: !!m.night, fast: !!m.fast, cross: !!m.cross, rout: !!m.rout };
+      const ex = m.off ? p.x + m.off[0] : lerp(c.x, p.x, st), ez = m.off ? p.z + m.off[1] : lerp(c.z, p.z, st); // off：停在目的地旁边指定的一侧（合围时各占一面）
+      const dx = ex - c.x, dz = ez - c.z, sg = hash(b.gi * 7 + o.idx) > 0.5 ? 1 : -1, bow = m.bow !== undefined ? m.bow : Math.hypot(dx, dz) > 30 ? 0.1 * sg : 0;
+      const e = { k: 'to', t: T, t1: T + dur, x0: c.x, z0: c.z, x: ex, z: ez, cx: (c.x + ex) / 2 - dz * bow, cz: (c.z + ez) / 2 + dx * bow, len: Math.hypot(dx, dz), place: m.to, from: c.place, near: st < 1, loose: !!m.off, night: !!m.night, fast: !!m.fast, cross: !!m.cross, rout: !!m.rout };
       if (m.river || m.bank) { e.path = alongJiang(c, ex, ez, m.river ? 0 : m.bank === 's' ? 4.2 : -4.2); e.len = e.path.len; }
       o.ev.push(e); (b.mvs ||= []).push({ o, e });
       cur[m.id] = { x: ex, z: ez, place: m.to }; last[m.id] = T + dur;
@@ -122,11 +122,11 @@ export function placeSide(p, t) { let s = p.side; for (const e of p.ev) if (e.t 
 // 任意时刻的部队状态（纯函数）
 const _pa = { x: 0, z: 0, dx: 0, dz: 0 };
 export function tokenAt(o, t) {
-  const s = { id: o.id, vis: 0, x: 0, z: 0, moving: false, side: o.side, size: o.size, note: o.note, name: o.name, lead: 0, boat: o.boat, place: null, near: false, mv: null, u: 0, dx: 0, dz: 0 };
+  const s = { id: o.id, vis: 0, x: 0, z: 0, moving: false, side: o.side, size: o.size, note: o.note, name: o.name, lead: 0, boat: o.boat, place: null, near: false, loose: false, mv: null, u: 0, dx: 0, dz: 0 };
   if (o.pos0) { s.vis = 1; s.x = o.pos0.x; s.z = o.pos0.z; s.place = o.pos0.place; }
   for (const e of o.ev) {
     if (e.t > t) break;
-    if (e.k === 'at') { s.vis = sst(0, 0.6, t - e.t); s.x = e.x; s.z = e.z; s.place = e.place; s.near = false; s.moving = false; s.mv = null; }
+    if (e.k === 'at') { s.vis = sst(0, 0.6, t - e.t); s.x = e.x; s.z = e.z; s.place = e.place; s.near = false; s.loose = false; s.moving = false; s.mv = null; }
     else if (e.k === 'gone') { s.vis = Math.min(s.vis, 1 - sst(0, 0.8, t - e.t)); }
     else if (e.k === 'side') s.side = e.side;
     else if (e.k === 'name') { s.name = e.name; s.lead = e.lead || 0; }
@@ -139,7 +139,7 @@ export function tokenAt(o, t) {
         s.x = a * a * e.x0 + 2 * a * u * e.cx + u * u * e.x; s.z = a * a * e.z0 + 2 * a * u * e.cz + u * u * e.z;
         s.dx = 2 * a * (e.cx - e.x0) + 2 * u * (e.x - e.cx); s.dz = 2 * a * (e.cz - e.z0) + 2 * u * (e.z - e.cz);
       }
-      s.moving = u0 < 1; s.mv = e; s.u = u; s.place = e.place; s.near = e.near; s.since = t - e.t1;
+      s.moving = u0 < 1; s.mv = e; s.u = u; s.place = e.place; s.near = e.near; s.loose = e.loose; s.since = t - e.t1;
     }
   }
   return s;

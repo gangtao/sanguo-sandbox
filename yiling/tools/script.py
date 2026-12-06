@@ -13,7 +13,7 @@ def gone(id, **k): return {'id': id, 'gone': True, **k}
 
 D = {
  'title': '夷陵之战', 'span': '建安二十四年冬（219）至章武三年夏（223）',
- 'note': '一条连贯时间轴。引文逐字摘自《三国志》含裴注（GitHub alexamies/chinesenotes.com 语料）。地名经纬度为今地近似，长江等河道沿真实高程的谷底走；猇亭、马鞍山、涿乡、夷陵道、章乡的位置是学界推测。',
+ 'note': '一条连贯时间轴。引文逐字摘自《三国志》含裴注（GitHub alexamies/chinesenotes.com 语料）。地名经纬度为今地近似，长江等河道沿真实高程的谷底走；猇亭、马鞍山、涿乡、夷陵道、章乡、夔道的位置是推测。',
  'sources': {
   'xianzhu': '《三国志·蜀书·先主传》', 'luxun': '《三国志·吴书·陆逊传》', 'wuzhu': '《三国志·吴书·吴主传》', 'wendi': '《三国志·魏书·文帝纪》',
   'huangquan': '《三国志·蜀书·黄权传》', 'jihan': '《季汉辅臣赞》陈寿注（杨戏传）', 'maliang': '《三国志·蜀书·马良传》', 'sunhuan': '《三国志·吴书·孙桓传》',
@@ -41,6 +41,8 @@ D = {
   'zhangxiang': {'name': '章乡', 'lon': 111.7, 'lat': 31.03, 'side': None, 'bank': 'n', 'minor': 1, 'level': '推测'},
   'chengdu': {'name': '成都', 'lon': 109.0, 'lat': 30.93, 'offmap': 'west'},
   'langzhong': {'name': '阆中', 'lon': 109.0, 'lat': 31.3, 'offmap': 'west'},
+  'jiangzhou': {'name': '江州', 'lon': 109.0, 'lat': 30.55, 'offmap': 'west'},
+  'kuidao': {'name': '夔道', 'lon': 110.36, 'lat': 31.04, 'side': None, 'bank': 'n', 'minor': 1, 'level': '推测'},
   'wuchang': {'name': '武昌', 'lon': 112.7, 'lat': 30.42, 'offmap': 'east'},
   'wuling': {'name': '武陵', 'lon': 111.25, 'lat': 29.7, 'offmap': 'south'},
   'xiangyang': {'name': '襄阳', 'lon': 112.05, 'lat': 31.6, 'offmap': 'north'},
@@ -92,10 +94,10 @@ A({'id': 'prologue', 'title': '荆州易主', 'date': '建安二十四年冬', '
 A({'id': 'march', 'title': '刘备东征', 'date': '章武元年夏至冬', 'seg': '章武元年', 'light': 'day',
  'cause': '丢了荆州，死了关羽。刘备称帝后的第一件事，就是找孙权算账。',
  'beats': [
-  B('章武元年四月，刘备在成都称帝，要亲自带兵打孙权。大臣们纷纷劝阻。赵云说：“国贼是曹操，不是孙权。”刘备不听。', 'yunbie', '國賊是曹操，非孫權也，且先滅魏，則吳自服', map='wide'),
+  B('章武元年四月，刘备在成都称帝，要亲自带兵打孙权。大臣们纷纷劝阻。赵云说：“国贼是曹操，不是孙权。”刘备不听。', 'yunbie', '國賊是曹操，非孫權也，且先滅魏，則吳自服', map='wide', moves=[at('liubei', 'chengdu')]),
   B('张飞本该带一万人从阆中出发会合。临出发，他被部下张达、范强杀了，凶手带着他的人头顺江投了孙权。刘备一听说张飞营里有急报送来，就叹道：“唉，飞死了！”', 'zhangfei', '先主聞飛都督之有表也，曰：「噫！飛死矣。」'),
   B('孙权把大本营从公安搬到武昌。七月，刘备率大军东下。孙权写信求和，刘备大怒，不答应。', 'xianzhu', '秋七月，遂帥諸軍伐吳。孫權遣書請和，先主盛怒不許',
-    moves=[to('sunquan', 'wuchang'), gone('sunquan', delay=6), at('liubei', 'chengdu', delay=3), to('liubei', 'baidi', delay=3), at('liyi', 'wu', delay=1), {'place': 'baidi', 'side': 'shu'}]),
+    moves=[to('sunquan', 'wuchang'), gone('sunquan', delay=6), to('liubei', 'baidi', delay=3), at('liyi', 'wu', delay=1), {'place': 'baidi', 'side': 'shu'}]),
   B('吴将李异、刘阿守在巫县和秭归。蜀将吴班、冯习从巫县一路打过去，打垮了他们，推进到秭归。', 'xianzhu', '將軍吳班、馮習自巫攻破異等，軍次秭歸', map='gorge',
     moves=[at('front', 'baidi'), to('front', 'wu', fast=1), to('liyi', 'zigui', delay=5, fast=1), to('front', 'zigui', delay=6.5), to('liyi', 'yiling', delay=10.5, fast=1), gone('liyi', delay=15),
            {'place': 'wu', 'side': 'shu', 'delay': 5}, {'place': 'zigui', 'side': 'shu', 'delay': 12}],
@@ -110,12 +112,12 @@ A({'id': 'advance', 'title': '进兵猇亭', 'date': '章武二年正月至二�
  'beats': [
   B('章武二年正月，刘备到了秭归。吴班、陈式带水军顺江而下，停在夷陵，夹着长江两岸扎营。', 'xianzhu', '先主軍還秭歸，將軍吳班、陳式水軍屯夷陵，夾江東西岸', map='gorge',
     moves=[to('liubei', 'zigui'), {'id': 'front', 'name': '冯习', 'lead': 1, 'delay': 6}, at('navy', 'zigui', delay=6), to('navy', 'yiling', delay=6.5, stop=0.7, river=1)]),
-  B('黄权劝刘备：“吴人能打，我们的水军顺流而下，进去容易，退回来难。让我打头阵，陛下在后面坐镇。”刘备不听，派他带江北的兵去防魏国，自己留在江南。', 'huangquan', '吳人悍戰，又水軍順流，進易退難，臣請為先驅以當寇，陛下宜為後鎮', map='front',
+  B('黄权劝刘备：“吴人能打，我们的水军顺流而下，进去容易，退回来难。让我打头阵，陛下在后面坐镇。”刘备不听，派他带江北的兵去防魏国，自己留在江南。', 'huangquan', '吳人悍戰，又水軍順流，進易退難，臣請為先驅以當寇，陛下宜為後鎮',
     moves=[at('huangquan', 'zigui', delay=3), to('huangquan', 'yilingdao', delay=3.5)]),
   B('二月，刘备亲自领着众将从秭归出发，在江南翻山越岭，一直走到猇亭扎下大营。', 'xianzhu', '先主自秭歸率諸將進軍，緣山截嶺，於夷道猇亭', map='front',
     moves=[to('liubei', 'xiaoting', slow=1, bank='s', cross=1), to('front', 'zhuoxiang', slow=1, delay=1, bank='s', cross=1), at('zhangnan', 'zigui', delay=2.5), to('zhangnan', 'xiaoting', delay=3, slow=1, stop=0.9, bank='s', cross=1)]),
   B('他派马良从佷山往南，去武陵安抚五溪蛮夷。蛮夷各部纷纷响应，首领沙摩柯带兵来助战。', 'xianzhu', '遣侍中馬良安慰五谿蠻夷，咸相率響應', map='mid:xiaoting',
-    moves=[at('maliang', 'xiaoting'), to('maliang', 'henshan'), to('maliang', 'wuling'), gone('maliang', delay=12), at('shamoke', 'wuling', delay=9), to('shamoke', 'zhuoxiang', delay=9.5)]),
+    moves=[at('maliang', 'xiaoting'), to('maliang', 'henshan'), to('maliang', 'wuling'), gone('maliang', delay=12), at('shamoke', 'wuling', delay=9), to('shamoke', 'maanshan', delay=9.5)]),
   B('蜀军前锋张南又往前推，把吴将孙桓围在了夷道城里。', 'luxun', '孫桓別討備前鋒於夷道，為備所圍', map='mid:yidao',
     moves=[to('zhangnan', 'yidao', stop=0.82)], fx=[{'type': 'battle', 'at': 'yidao', 'delay': 5, 'dur': 5}, {'type': 'arrows', 'at': 'yidao', 'delay': 5.5, 'dur': 4}]),
   B('从巫峡到夷陵地界，蜀军沿路扎下几十座营寨，一座连着一座。', 'luxun', '備從巫峽、建平連圍至夷陵界，立數十屯', map='camps',
@@ -139,7 +141,7 @@ A({'id': 'standoff', 'title': '陆逊不战', 'date': '章武二年二月至六�
  ]})
 
 A({'id': 'fire', 'title': '火烧连营', 'date': '章武二年闰六月', 'seg': '闰六月', 'light': 'dusk',
- 'cause': '相持了七八个月，陆逊说，时候到了。',
+ 'cause': '两军耗了大半年，陆逊说，时候到了。',
  'beats': [
   B('将领们反倒不想打了：“要打该趁早。现在让他深入五六百里，险要都被他守牢了，打也白打。”陆逊说：“他刚来时想得周全，碰不得。如今待久了，兵疲了，气泄了，破敌就在今天。”', 'luxun', '今住己久，不得我便，兵疲意沮，計不復生，掎角此寇，正在今日', map='front', light='day'),
   B('陆逊先派兵攻了一座营，没打下来。将领们都说：“白白送死。”陆逊说：“我已经知道破他的办法了。”', 'luxun', '乃先攻一營，不利。諸將皆曰：「空殺兵耳。」遜曰：「吾已曉破之之術。」', map='field:zhuoxiang', hold=12, light='day'),
@@ -155,12 +157,12 @@ A({'id': 'rout', 'title': '马鞍山', 'date': '章武二年闰六月', 'seg': '
  'cause': '营寨烧光了，刘备带着剩下的兵往西退。',
  'beats': [
   B('刘备退到马鞍山上，让士兵围着自己列阵。', 'luxun', '備升馬鞍山，陳兵自繞', map='mid:maanshan',
-    moves=[{'id': 'liubei', 'size': 3}, to('liubei', 'maanshan', fast=1), to('luxun', 'maanshan', delay=2, stop=0.78), to('handang', 'maanshan', delay=3, stop=0.7), to('panzhang', 'maanshan', delay=3.5, stop=0.74), to('zhuran', 'xiaoting', delay=2), to('sunhuan', 'maanshan', delay=4, stop=0.55)]),
+    moves=[{'id': 'liubei', 'size': 3}, to('liubei', 'maanshan', fast=1), to('luxun', 'maanshan', delay=2, off=[9, 5]), to('handang', 'maanshan', delay=3, off=[8, -7]), to('panzhang', 'maanshan', delay=3.5, off=[-9, -5]), to('zhuran', 'xiaoting', delay=2), to('sunhuan', 'maanshan', delay=4, off=[-6, 9])]),
   B('陆逊催各路兵马从四面往上攻。蜀军像山塌了一样垮下来，死了上万人。', 'luxun', '遜督促諸軍四面蹙之，土崩瓦解，死者萬數', map='field:maanshan', hold=12),
   B('刘备趁着夜色逃走。', 'luxun', '備因夜遁', hold=7, light='night'),
   B('傅肜留下断后，手下的兵全打光了。吴将叫他投降，他骂道：“吴狗！哪有汉朝的将军投降的！”一直打到战死。', 'jihan', '肜罵曰：「吳狗！何有漢將軍降者！」遂戰死', hold=13, light='night'),
   B('刘备先退回秭归，收拢逃散的兵，扔下船只，走山路回鱼复。孙桓抄到前面，截断了山道上的要口，刘备翻山越岭才逃出来。', 'sunhuan', '截其徑要。備逾山越險，僅乃得免', map='gorge', light='night',
-    moves=[{'id': 'liubei', 'size': 1}, to('liubei', 'zigui', fast=1, bank='s', cross=1), to('sunhuan', 'zigui', delay=3, fast=1, stop=0.86, bank='s'), to('liubei', 'wu', delay=6, fast=1, stop=0.5), to('luxun', 'zigui', delay=5, stop=0.55, bank='s'), to('zhuran', 'yiling', delay=4), to('handang', 'yiling', delay=5), to('panzhang', 'zhuoxiang', delay=5)]),
+    moves=[{'id': 'liubei', 'size': 1}, to('liubei', 'zigui', fast=1, bank='s', cross=1), to('sunhuan', 'kuidao', delay=1, fast=1), to('liubei', 'wu', delay=6.5, fast=1, stop=0.72, bow=0.42), to('luxun', 'zigui', delay=5, stop=0.55, bank='s'), to('zhuran', 'yiling', delay=4), to('handang', 'yiling', delay=5), to('panzhang', 'zhuoxiang', delay=5)]),
   B('驿站的人把铙和铠甲挑到路上，堆起来点着，挡住追兵。刘备这才逃进白帝城。', 'luxun', '驛人自擔燒鐃鎧斷後，僅得入白帝城', light='night',
     moves=[to('liubei', 'baidi', fast=1), to('sunhuan', 'wu', delay=1, stop=0.3)], fx=[{'type': 'fire', 'at': 'wu', 'delay': 2.5, 'dur': 9}]),
   B('蜀军的船只、器械、粮草一下子丢得干干净净，尸体顺着江水往下漂，把江面都塞住了。刘备又羞又恨：“我竟被陆逊羞辱到这个地步，难道不是天意吗！”', 'luxun', '吾乃為遜所折辱，豈非天邪', map='gorge', light='dawn',
@@ -174,22 +176,22 @@ A({'id': 'after', 'title': '战后', 'date': '章武二年秋至冬', 'seg': '�
     moves=[to('huangquan', 'xiangyang', slow=1), gone('huangquan', delay=9)]),
   B('去武陵联络蛮夷的马良，也遇害了。', 'maliang', '會先主敗績於夷陵，良亦遇害', map='wide'),
   B('吴将李异、刘阿一路追到白帝城附近。赵云从江州带兵赶到，吴军已经退了。', 'yunbie', '雲進兵至永安，吳軍已退', map='gorge',
-    moves=[at('liyi', 'yiling'), to('liyi', 'baidi', stop=0.8, bank='n'), at('zhaoyun', 'chengdu', delay=5), to('zhaoyun', 'baidi', delay=5.5), to('liyi', 'wu', delay=9), {'place': 'wu', 'side': 'wu', 'delay': 12}, {'place': 'zigui', 'side': 'wu', 'delay': 2}]),
+    moves=[at('liyi', 'yiling'), to('liyi', 'baidi', stop=0.8, bank='n'), at('zhaoyun', 'jiangzhou', delay=5), to('zhaoyun', 'baidi', delay=5.5), to('liyi', 'wu', delay=9), {'place': 'wu', 'side': 'wu', 'delay': 12}, {'place': 'zigui', 'side': 'wu', 'delay': 2}]),
   B('徐盛、潘璋他们抢着上书，说再打一定能捉住刘备。陆逊、朱然却说：“曹丕正在调集大军，嘴上说帮我们打刘备，其实没安好心。”于是决定撤兵。', 'luxun', '曹丕大合士眾。外托助國討備，內實有奸心，謹決計輒還', map='wide',
     moves=[to('sunhuan', 'yidao'), gone('sunhuan', delay=6), to('luxun', 'yiling'), to('panzhang', 'yiling', delay=1), gone('panzhang', delay=7), to('handang', 'jiangling', delay=1), gone('handang', delay=7), to('zhuran', 'jiangling', delay=1.5)]),
   B('果然，九月里魏军分三路南下，曹真、夏侯尚等人包围了江陵。', 'wuzhu', '曹真、夏侯尚、張郃、徐晃圍南郡', map='east',
-    moves=[at('wei', 'xiangyang'), to('wei', 'jiangling', stop=0.84)], fx=[{'type': 'battle', 'at': 'jiangling', 'delay': 6, 'dur': 5}]),
+    moves=[at('wei', 'xiangyang'), to('wei', 'jiangling', stop=0.93)], fx=[{'type': 'battle', 'at': 'jiangling', 'delay': 6, 'dur': 5}]),
   B('刘备把鱼复县改名叫永安。孙权听说他还住在白帝城，心里害怕，派人来讲和。这一回，刘备答应了。', 'xianzhu', '孫權聞先主住白帝，甚懼，遣使請和。先主許之', map='gorge',
     moves=[to('wei', 'xiangyang', fast=1), gone('wei', delay=4)]),
-  B('成都的诸葛亮叹息：“法正要是还活着，一定能拦住主上，不让他东征；就算去了，也不会败成这样。”', 'fazheng', '法孝直若在，則能制主上，令不東行；就復東行，必不傾危矣',
-    moves=[to('zhaoyun', 'chengdu'), gone('zhaoyun', delay=6)]),
+  B('成都的诸葛亮叹息：“法正要是还活着，一定能拦住主上，不让他东征；就算去了，也不会败成这样。”', 'fazheng', '法孝直若在，則能制主上，令不東行；就復東行，必不傾危矣', map='wide',
+    moves=[to('zhaoyun', 'jiangzhou'), gone('zhaoyun', delay=6), at('zhuge', 'chengdu')]),
  ]})
 
 A({'id': 'baidi', 'title': '白帝托孤', 'date': '章武三年春至夏四月', 'seg': '章武三年', 'light': 'dusk',
  'cause': '刘备病倒了，一病不起。',
  'beats': [
   B('章武三年二月，丞相诸葛亮从成都赶到永安。', 'xianzhu', '三年春二月，丞相亮自成都到永安', map='mid:baidi',
-    moves=[at('zhuge', 'chengdu'), to('zhuge', 'baidi')]),
+    moves=[to('zhuge', 'baidi')]),
   B('刘备病重，把后事托付给诸葛亮：“你的才能比曹丕强十倍，一定能安定国家，成就大事。我的儿子要是能辅佐，你就辅佐他；要是不成器，你可以自己来做这个主。”', 'zhuge', '君才十倍曹丕，必能安國，終定大事。若嗣子可輔，輔之；如其不才，君可自取', map='field:baidi', hold=14, moves=[gone('liubei')]),
   B('诸葛亮哭着说：“臣一定竭尽全力，忠贞不二，到死为止！”刘备又下诏嘱咐太子刘禅：“你和丞相一起办事，要像对父亲一样对他。”', 'zhuge', '臣敢竭股肱之力，效忠貞之節，繼之以死', hold=13),
   B('四月，刘备在永安宫去世，六十三岁。', 'xianzhu', '夏四月癸巳，先主殂於永安宮，時年六十三', map='mid:baidi', light='day',

@@ -64,7 +64,7 @@ function boatGeo() { const b = new B(), w = 0x9a7a52; b.box(w, 3.4, 0.5, 4.6, 0,
 const _p = { x: 0, y: 0, ppu: 1 }, _mp = { x: 0, z: 0 };
 
 export function updateTroops(t, snap, hideAt) {
-  const c = C.cur, wide = sst(230, 560, c.d), minPx = lerp(44, 20, sst(150, 560, c.d)), tilt = clamp((c.p - 0.26) * 0.72, 0, 0.6);
+  const c = C.cur, wide = sst(230, 560, c.d), minPx = c.d < 170 ? lerp(44, 34, sst(95, 170, c.d)) : lerp(34, 20, sst(170, 560, c.d)), tilt = clamp((c.p - 0.26) * 0.72, 0, 0.6);
   const act = [], cities = TER.cities;
   for (const T of TR.list) {
     const st = T.st = tokenAt(T.o, t);
@@ -78,7 +78,7 @@ export function updateTroops(t, snap, hideAt) {
     const ns = T.cur = Math.min(T.ns, NS[st.size] ?? T.ns); // 兵力变了（如溃败后只剩少数骑兵）小兵跟着减
     T.rad = T.s * (0.85 + 0.42 * Math.sqrt(ns + (T.figs[1] && T.figs[1].lead ? 1 : 0)));
     T.x = st.x; T.z = st.z; T.home = null;
-    if (!st.moving && st.place && !S.P[st.place].offmap && !st.boat) { const nb = st.near || S.P[st.place].north; T.home = st.place + (nb ? 'n' : 's'); T.z += nb ? -(T.rad * 0.8 + 1.2) : T.rad * 0.85 + 1.4; }
+    if (!st.moving && st.place && !st.loose && !S.P[st.place].offmap && !st.boat) { const nb = st.near || S.P[st.place].north; T.home = st.place + (nb ? 'n' : 's'); T.z += nb ? -(T.rad * 0.8 + 1.2) : T.rad * 0.85 + 1.4; }
     act.push(T);
   }
   // 同驻一地的排成一行
