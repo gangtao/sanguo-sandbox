@@ -100,16 +100,34 @@ const SIDEC = { cao: '#c2402f', yuan: '#d6aa40', liu: '#4f8a80' };
 const MINOR = ['yuanwu', 'gushi', 'ji', 'huojia', 'aocang'];
 // 远景城池模型：真实城池只有几百米，远看会消失，所以远景放一座按镜头距离放大的城池（城墙、角楼、城门、官署、民居、旗），推近后换回真实大小
 let cseed = 7; const CR = () => (cseed = cseed * 16807 % 2147483647) / 2147483647;
-function cityIconGeo(side, big) {
-  const E = '#ece2c8', ED = '#ddd0b0', T = '#4a4440', PL = '#f4ecd8', wh = big ? .34 : .28, th = .2, p = [M.box(2.4, .03, 2.4, 0, .015, 0, '#e2d6b8')];
+function cityIconGeo(side, big) { // Q 版城池：矮胖城墙、圆角楼、大城门楼，青瓦红柱
+  const E = '#eadcbc', ED = '#d8c49c', T = '#3f5f5c', PL = '#f6eedc', RD = '#b8402f', wh = big ? .5 : .42, th = .3, p = [M.cyl(1.55, 1.6, .06, 0, .03, 0, '#e4d8b8', 24)];
   p.push(M.box(2.1, wh, th, 0, wh / 2, -1, E), M.box(2.1, wh, th, 0, wh / 2, 1, E), M.box(th, wh, 2.1, -1, wh / 2, 0, E), M.box(th, wh, 2.1, 1, wh / 2, 0, E));
-  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) p.push(M.box(.22, wh + .12, .22, x, (wh + .12) / 2, z, ED), M.cone(.21, .14, x, wh + .19, z, T, 4));
-  for (const [x, z] of [[0, 1], [0, -1], ...(big ? [[-1, 0], [1, 0]] : [])]) p.push(M.box(.36, wh + .16, .36, x, (wh + .16) / 2, z, ED), M.box(.3, .12, .26, x, wh + .22, z, PL), M.cone(.3, .16, x, wh + .36, z, T, 4));
-  p.push(M.box(.6, .2, .42, 0, .1, -.3, PL), M.cone(.5, .26, 0, .33, -.3, T, 4));
-  const n = big ? 26 : 14;
-  for (let i = 0; i < n; i++) { const x = (CR() - .5) * 1.6, z = (CR() - .5) * 1.6; if (Math.abs(x) < .4 && z < .05 && z > -.6) continue; const w = .14 + CR() * .1; p.push(M.box(w, .09, w * .7, x, .045, z, PL), M.box(w * 1.15, .05, w * .85, x, .11, z, T)); }
-  p.push(M.box(.03, .7, .03, .72, .35 + wh, -.72, '#3a2a1a'), M.box(.02, .26, .36, .72, .55 + wh, -.54, SIDEC[side] || '#8a7a60'));
-  return M.merge(p);
+  for (let i = -3; i <= 3; i++) for (const [x, z, rx] of [[i * .28, -1, 1], [i * .28, 1, 1], [-1, i * .28, 0], [1, i * .28, 0]]) p.push(M.box(rx ? .14 : .32, .1, rx ? .32 : .14, x, wh + .05, z, ED));
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) p.push(M.cyl(.27, .3, wh + .22, x, (wh + .22) / 2, z, ED, 12), M.cone(.36, .34, x, wh + .39, z, T, 12));
+  const gt = [[0, 1], ...(big ? [[0, -1]] : [])];
+  for (const [x, z] of gt) { const y0 = wh + .02; p.push(M.box(.7, wh + .04, .46, x, (wh + .04) / 2, z, ED), M.box(.08, .3, .08, x - .24, y0 + .15, z + .14, RD), M.box(.08, .3, .08, x + .24, y0 + .15, z + .14, RD), M.box(.56, .26, .3, x, y0 + .13, z, PL), M.cone(.6, .3, x, y0 + .44, z, T, 4), M.box(.2, .3, .06, x, .15, z + .24, '#3a2e26')); }
+  p.push(M.box(.8, .32, .6, 0, .16, -.25, PL), M.cone(.62, .34, 0, .49, -.25, T, 4));
+  for (const [x, z] of [[-.5, .3], [.5, .35], [-.55, -.55], [.55, -.6]]) p.push(M.box(.3, .2, .26, x, .1, z, PL), M.cone(.27, .18, x, .29, z, '#6a5a4e', 4));
+  p.push(M.box(.04, .9, .04, .95, .45 + wh, -.95, '#3a2a1a'), M.box(.03, .32, .44, .95, .7 + wh, -.73, SIDEC[side] || '#8a7a60'));
+  return M.merge(p.filter(Boolean));
+}
+// Q 版山：圆头“馒头山”，山顶石青，山脚留白；成组摆在太行山、嵩山一带
+function qPeak(r, h, seed) {
+  const pts = []; for (let i = 0; i <= 14; i++) { const u = i / 14, y = u * h, w = r * Math.pow(1 - u, .55) * (1 + .06 * Math.sin(u * 9 + seed)); pts.push(new THREE.Vector2(Math.max(w, .001), y)); }
+  const g = new THREE.LatheGeometry(pts, 20), pos = g.attributes.position, col = [], c = new THREE.Color(), lo = new THREE.Color('#ece3cc'), mid = new THREE.Color('#a9b9a6'), top = new THREE.Color('#5d8783');
+  for (let i = 0; i < pos.count; i++) { const u = pos.getY(i) / h; c.copy(lo).lerp(mid, Math.min(1, u * 1.8)).lerp(top, Math.max(0, u * 1.6 - .6)); col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;
+}
+{
+  const mtMat = W.inkMat(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: W.GRAD }), 1), parts = [];
+  let sd = 3; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  const range = (a, b, n, rk) => { for (let i = 0; i < n; i++) { const u = i / (n - 1), lo = lerp(a[0], b[0], u) + (rr() - .5) * .12, la = lerp(a[1], b[1], u) + (rr() - .5) * .1, [x, z] = proj(lo, la), r = rk * (.7 + rr() * .6); const g = qPeak(r, r * (1 + rr() * .5), i).translate(x, hAt(x, z) - r * .05, z); parts.push(g); } };
+  range([113.85, 36.45], [113.3, 35.25], 13, 9000);   // 太行山
+  range([113.55, 36.3], [113.05, 35.35], 9, 7000);
+  range([112.95, 34.55], [113.25, 34.4], 5, 8000);    // 嵩山
+  range([112.95, 34.85], [113.3, 34.85], 4, 5500);    // 邙山（洛阳以北，示意）
+  const m = new THREE.Mesh(M.merge(parts), mtMat); m.castShadow = true; m.receiveShadow = true; scene.add(m);
 }
 const cityMat = W.inkMat(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: W.GRAD }), 1);
 const ICONS = [];
@@ -118,7 +136,7 @@ for (const id in P) {
   const p = P[id], [x, z] = placeXZ(id), big = ['xu', 'ye'].includes(id), minor = !!p.minor || MINOR.includes(id), site = !!SITES[id];
   const name = p.offmap ? (p.offmap === 'east' ? p.name + ' →' : p.name + ' ↓') : p.name;
   let icon = null;
-  if (!p.offmap && !['wuchao', 'gushi'].includes(id)) { const half = (S.TOWN[id] ?? 140) || 200, g = new THREE.Mesh(cityIconGeo(p.side, big), cityMat); g.castShadow = true; g.position.set(x, hAt(x, z), z); scene.add(g); icon = { g, half, k: big ? .016 : minor ? .009 : .012 }; ICONS.push(icon); }
+  if (!p.offmap && !['wuchao', 'gushi'].includes(id)) { const half = (S.TOWN[id] ?? 140) || 200, g = new THREE.Mesh(cityIconGeo(p.side, big), cityMat); g.castShadow = true; g.position.set(x, hAt(x, z), z); scene.add(g); icon = { g, half, k: big ? .028 : minor ? .016 : .022 }; ICONS.push(icon); }
   groundLabel(name, x, z, { size: 96, icon, k: big ? .04 : minor ? .026 : .033, pri: big ? 70 : minor ? 40 : site ? 65 : 55, minD: site ? 2600 : 1500, maxD: minor ? 160000 : 1e9, focus: { x, z, d: big ? 3200 : site ? 3600 : 1800 } });
 }
 for (const [k, lo, la] of [['河（汉代故道）', 113.62, 35.05], ['济水', 114.65, 35.14], ['官渡水', 114.5, 34.71], ['太行山', 113.55, 35.95], ['嵩山', 113.05, 34.45], ['圃田泽', 113.82, 34.77], ['颍水', 113.4, 34.27]]) {
@@ -527,7 +545,7 @@ function overlays(t, dist) {
     if (show !== c.on) { c.el.style.display = show ? 'block' : 'none'; c.on = show; }
   }
   for (const G of GR) { const on = t >= G.t0 && t < G.t1, dc = cam.position.distanceTo(G.m.position); G.s = Math.max(1, dc * .0016); G.m.scale.setScalar(G.s); G.m.position.set(G.x + 5 * G.s * 2.2, hAt(G.x, G.z), G.z - 5 * G.s * 1.2); G.m.visible = on && dc * .0016 > 1.2; }
-  for (const I of ICONS) { const dc = cam.position.distanceTo(I.g.position), sc = dc * I.k; I.g.visible = sc > I.half * 1.25; I.s = Math.max(sc, I.half); I.g.scale.setScalar(I.s); }
+  for (const I of ICONS) { const dc = cam.position.distanceTo(I.g.position), sc = dc * I.k; I.g.visible = sc > I.half * 1.25; I.s = Math.max(sc, I.half); I.g.scale.setScalar(I.s); if (I.s > I.half * 1.01) { const p = I.g.position, cy = Math.atan2(cam.position.x - p.x, cam.position.z - p.z), cp = Math.asin(cl((cam.position.y - p.y) / Math.max(1, dc), -1, 1)); I.g.rotation.set(-Math.max(0, cp - .35) * .8, cy, 0, 'YXZ'); } else I.g.rotation.set(0, 0, 0); } // Q 版城池远看时转向镜头、后仰，能看到城门
   const cs = Math.cos(yawC), sn = Math.sin(yawC);
   for (const L of GL) {
     L.rect = null;
