@@ -200,6 +200,48 @@ A({'id': 'baidi', 'title': '白帝托孤', 'date': '章武三年春至夏四月'
     moves=[to('zhuge', 'chengdu', slow=1)]),
  ]})
 
+# ───── 打磨层：季节、天光、行动牌（2026-12 第三轮）─────
+AC = {a['id']: a for a in D['acts']}
+# 季节：cold 是南方不下雪的冬天。按各段的月份排
+for id, se in dict(prologue='cold', march='summer', advance='cold', standoff='spring', fire='summer', rout='summer', after='autumn', baidi='spring').items(): AC[id]['season'] = se
+for act, i, se in [('march', 2, 'autumn'), ('march', 3, 'autumn'), ('march', 4, 'autumn'), ('march', 5, 'cold'), ('advance', 2, 'spring'), ('advance', 3, 'spring'), ('advance', 4, 'spring'), ('advance', 5, 'spring'),
+                   ('standoff', 6, 'summer'), ('standoff', 7, 'summer'), ('after', 6, 'cold'), ('baidi', 3, 'summer'), ('baidi', 4, 'summer')]: AC[act]['beats'][i]['season'] = se
+# 天光：day 阴天、sunny 晴、dusk 黄昏、dawn 拂晓、night 夜。史书没写时辰的属画面推想
+for id, li in dict(prologue='day', march='sunny', advance='day', standoff='sunny', after='day').items(): AC[id]['light'] = li
+AC['prologue']['beats'][1]['light'] = 'dusk'; AC['prologue']['beats'][2]['light'] = 'day'
+AC['prologue']['beats'][3]['light'] = 'dusk'; AC['prologue']['beats'][4]['light'] = 'dusk'
+for i in (2, 3, 4): AC['fire']['beats'][i]['light'] = 'dusk'
+for b in AC['fire']['beats'][2:]: b['wind'] = 0.8
+# 行动牌：行军时牌子上写“去做什么”（不超过七个字），then 是到了以后“在做什么”
+def tag(act, beat, id, nth, text, then=None):
+    ms = [m for m in AC[act]['beats'][beat].get('moves', []) if m.get('id') == id and ('to' in m or 'at' in m)]
+    m = ms[nth]; m['tag'] = text
+    if then: m['then'] = then
+for a in [
+    ('prologue', 0, 'guanyu', 0, '北攻樊城'), ('prologue', 1, 'lvmeng', 1, '沿江偷袭'), ('prologue', 1, 'lvmeng', 2, '取江陵'),
+    ('prologue', 2, 'luxun', 1, '西取夷道'), ('prologue', 2, 'luxun', 2, '取秭归'), ('prologue', 2, 'luxun', 3, '回驻夷陵', '守峡口'), ('prologue', 2, 'sunquan', 1, '进驻公安'),
+    ('prologue', 3, 'guanyu', 1, '回救荆州'), ('prologue', 3, 'guanyu', 2, '退守麦城'),
+    ('prologue', 4, 'panzhang', 1, '堵住小路'), ('prologue', 4, 'guanyu', 0, '突围被擒'), ('prologue', 4, 'panzhang', 2, '回江陵'),
+    ('march', 2, 'sunquan', 0, '移驻武昌'), ('march', 2, 'liubei', 0, '大军东下'),
+    ('march', 3, 'front', 1, '攻巫县'), ('march', 3, 'liyi', 0, '败退'), ('march', 3, 'front', 2, '进到秭归'), ('march', 3, 'liyi', 1, '退走'),
+    ('march', 5, 'zhuran', 1, '西上拒蜀'), ('march', 5, 'sunhuan', 1, '进驻夷道'),
+    ('advance', 0, 'liubei', 0, '进驻秭归'), ('advance', 0, 'navy', 1, '水军顺江而下', '夹江扎营'),
+    ('advance', 1, 'huangquan', 1, '督江北军 防魏'),
+    ('advance', 2, 'liubei', 0, '翻山进到猇亭', '猇亭大营'), ('advance', 2, 'front', 0, '前部进涿乡'), ('advance', 2, 'zhangnan', 1, '前锋'),
+    ('advance', 3, 'maliang', 1, '南下联络蛮夷'), ('advance', 3, 'shamoke', 1, '带兵助战'),
+    ('advance', 4, 'zhangnan', 0, '围孙桓', '围夷道'),
+    ('standoff', 6, 'navy', 0, '舍船上岸'),
+    ('fire', 3, 'zhuran', 0, '断蜀军后路'), ('fire', 3, 'handang', 1, '攻涿乡'), ('fire', 3, 'panzhang', 1, '攻涿乡'), ('fire', 3, 'luxun', 0, '各路总攻'), ('fire', 3, 'sunhuan', 0, '出城反击'),
+    ('rout', 0, 'liubei', 0, '退上马鞍山'), ('rout', 0, 'luxun', 0, '四面合围'),
+    ('rout', 4, 'liubei', 0, '退回秭归'), ('rout', 4, 'sunhuan', 0, '抄前截路'), ('rout', 4, 'liubei', 1, '走山路西逃'), ('rout', 4, 'luxun', 0, '追击'),
+    ('rout', 5, 'liubei', 0, '逃进白帝城'), ('rout', 5, 'sunhuan', 0, '追到巫县'),
+    ('after', 0, 'huangquan', 0, '北投魏国'),
+    ('after', 2, 'liyi', 1, '追到白帝附近'), ('after', 2, 'zhaoyun', 1, '从江州来援'), ('after', 2, 'liyi', 2, '退兵'),
+    ('after', 3, 'luxun', 0, '收兵回防'), ('after', 3, 'zhuran', 0, '回防江陵'),
+    ('after', 4, 'wei', 1, '南下围江陵'), ('after', 5, 'wei', 0, '撤围北还'), ('after', 6, 'zhaoyun', 0, '回江州'),
+    ('baidi', 0, 'zhuge', 0, '赶赴永安'), ('baidi', 4, 'zhuge', 0, '护灵柩回成都'),
+]: tag(*a)
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'yiling.json'
 json.dump(D, open(out, 'w'), ensure_ascii=False, indent=1)
 print('acts', len(D['acts']), 'beats', sum(len(a['beats']) for a in D['acts']))

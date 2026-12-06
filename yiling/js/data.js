@@ -17,7 +17,7 @@ const VG = [
   { id: 'sword', act: 'standoff', b0: 0, b1: 1, place: 'yiling' },
   { id: 'lure', act: 'standoff', b0: 4, b1: 5, place: 'xiaoting', cz: -1.2 },
   { id: 'torch', act: 'fire', b0: 1, b1: 2, place: 'zhuoxiang', cz: -1.0 },
-  { id: 'hill', act: 'rout', b0: 1, b1: 3, place: 'maanshan', cz: -1.8 },
+  { id: 'hill', act: 'rout', b0: 1, b1: 3, place: 'maanshan', cz: -1.8, shake: [0.62] },
   { id: 'armor', act: 'rout', b0: 5, b1: 5, place: 'wu' },
   { id: 'entrust', act: 'baidi', b0: 1, b1: 2, place: 'baidi' },
 ];
@@ -39,17 +39,17 @@ export async function load() {
   // 时间轴
   let t = 0;
   for (const a of D.acts) {
-    const act = { id: a.id, title: a.title, date: a.date, cause: a.cause, light: a.light || 'day', seg: a.seg, start: t, beats: [] };
+    const act = { id: a.id, title: a.title, date: a.date, cause: a.cause, light: a.light || 'day', season: a.season || 'autumn', seg: a.seg, start: t, beats: [] };
     let bt = t + LEAD, map = 'wide';
     a.beats.forEach((b, i) => {
       const n = b.text.length, nx = a.beats[i + 1];
-      let d = Math.max(3 + 0.2 * n, b.hold || 0);
+      let d = Math.max(3 + 0.19 * n, b.hold || 0);
       // 同一支部队在一拍里连走几段时首尾相接，节拍要等最后一段走完
       const busy = {};
       for (const m of b.moves || []) if (m.to) { const e = Math.max(m.delay || 0, busy[m.id] || 0) + (m.fast ? 4 : m.slow ? 9 : 6); busy[m.id] = e; d = Math.max(d, e + 1.5); }
       if (!nx) d += 1.5;
       if (b.map) map = b.map;
-      const beat = { act, i, t0: bt, t1: bt + d, d, light: b.light || act.light, text: b.text, quote: b.quote, src: D.sources[b.src] || '', map, raw: b, gi: S.beats.length };
+      const beat = { act, i, t0: bt, t1: bt + d, d, light: b.light || act.light, season: b.season || act.season, calm: !!b.calm, wind: b.wind || 0, text: b.text, quote: b.quote, src: D.sources[b.src] || '', map, raw: b, gi: S.beats.length };
       act.beats.push(beat); S.beats.push(beat); bt += d;
     });
     act.end = bt; t = bt; S.acts.push(act);
@@ -58,6 +58,8 @@ export async function load() {
   const beatOf = (aid, i) => S.acts.find(a => a.id === aid).beats[i];
   S.vgs = VG.map(v => { const b0 = beatOf(v.act, v.b0), b1 = beatOf(v.act, v.b1); return { ...v, t0: b0.t0, t1: b1.t1, beats: S.acts.find(a => a.id === v.act).beats.slice(v.b0, v.b1 + 1), P: S.P[v.place] }; });
   for (const v of S.vgs) for (const b of v.beats) b.vg = v;
+  // shake：冲击的一下（刺倒、撞船、楼塌），镜头抖一抖
+  S.shakes = []; for (const v of S.vgs) for (const tau of v.shake || []) { const b = v.beats[Math.min(v.beats.length - 1, Math.floor(tau))]; S.shakes.push(b.t0 + (tau - Math.floor(tau)) * b.d); }
   S.marks = MARKS.map(([name, a, i]) => ({ name, t: beatOf(a, i).t0 }));
   buildTokens(); buildFx(); buildCamps();
 }
@@ -98,17 +100,18 @@ function buildTokens() {
     if (m.place) { S.P[m.place].ev.push({ t: b.t0 + (m.delay || 0), side: m.side }); continue; }
     const o = S.tok[m.id]; if (!o) { console.error('无此部队', m.id); continue; }
     let T = b.t0 + (m.delay || 0);
-    if (m.at) { const p = S.P[m.at]; T = Math.max(T, last[m.id]); o.ev.push({ k: 'at', t: T, x: p.x, z: p.z, place: m.at }); cur[m.id] = { x: p.x, z: p.z, place: m.at }; last[m.id] = T; }
+    if (m.at) { const p = S.P[m.at]; T = Math.max(T, last[m.id]); o.ev.push({ k: 'at', t: T, x: p.x, z: p.z, place: m.at, then: m.tag || null }); cur[m.id] = { x: p.x, z: p.z, place: m.at }; last[m.id] = T; }
     else if (m.to) {
       const p = S.P[m.to], c = cur[m.id]; T = Math.max(T, last[m.id]);
       const dur = m.fast ? 4 : m.slow ? 9 : 6, st = m.stop || 1;
       const ex = m.off ? p.x + m.off[0] : lerp(c.x, p.x, st), ez = m.off ? p.z + m.off[1] : lerp(c.z, p.z, st); // off：停在目的地旁边指定的一侧（合围时各占一面）
       const dx = ex - c.x, dz = ez - c.z, sg = hash(b.gi * 7 + o.idx) > 0.5 ? 1 : -1, bow = m.bow !== undefined ? m.bow : Math.hypot(dx, dz) > 30 ? 0.1 * sg : 0;
-      const e = { k: 'to', t: T, t1: T + dur, x0: c.x, z0: c.z, x: ex, z: ez, cx: (c.x + ex) / 2 - dz * bow, cz: (c.z + ez) / 2 + dx * bow, len: Math.hypot(dx, dz), place: m.to, from: c.place, near: st < 1, loose: !!m.off, night: !!m.night, fast: !!m.fast, cross: !!m.cross, rout: !!m.rout };
+      const e = { k: 'to', t: T, t1: T + dur, x0: c.x, z0: c.z, x: ex, z: ez, cx: (c.x + ex) / 2 - dz * bow, cz: (c.z + ez) / 2 + dx * bow, len: Math.hypot(dx, dz), place: m.to, from: c.place, near: st < 1, loose: !!m.off, night: !!m.night, tag: m.tag || null, then: m.then, hold: b.t1, fast: !!m.fast, cross: !!m.cross, rout: !!m.rout };
       if (m.river || m.bank) { e.path = alongJiang(c, ex, ez, m.river ? 0 : m.bank === 's' ? 4.2 : -4.2); e.len = e.path.len; }
       o.ev.push(e); (b.mvs ||= []).push({ o, e });
       cur[m.id] = { x: ex, z: ez, place: m.to }; last[m.id] = T + dur;
     }
+    else if (m.tag !== undefined && !m.to && !m.at) o.ev.push({ k: 'tag', t: T, text: m.tag || null });
     else if (m.gone) { T = Math.max(T, last[m.id]); o.ev.push({ k: 'gone', t: T }); }
     else if (m.side) o.ev.push({ k: 'side', t: T, side: m.side });
     else if (m.name) o.ev.push({ k: 'name', t: T, name: m.name, lead: m.lead });
@@ -122,13 +125,14 @@ export function placeSide(p, t) { let s = p.side; for (const e of p.ev) if (e.t 
 // 任意时刻的部队状态（纯函数）
 const _pa = { x: 0, z: 0, dx: 0, dz: 0 };
 export function tokenAt(o, t) {
-  const s = { id: o.id, vis: 0, x: 0, z: 0, moving: false, side: o.side, size: o.size, note: o.note, name: o.name, lead: 0, boat: o.boat, place: null, near: false, loose: false, mv: null, u: 0, dx: 0, dz: 0 };
+  const s = { id: o.id, vis: 0, x: 0, z: 0, moving: false, side: o.side, size: o.size, note: o.note, name: o.name, lead: 0, boat: o.boat, place: null, near: false, loose: false, mv: null, u: 0, dx: 0, dz: 0, act: null, status: null };
   if (o.pos0) { s.vis = 1; s.x = o.pos0.x; s.z = o.pos0.z; s.place = o.pos0.place; }
   for (const e of o.ev) {
     if (e.t > t) break;
-    if (e.k === 'at') { s.vis = sst(0, 0.6, t - e.t); s.x = e.x; s.z = e.z; s.place = e.place; s.near = false; s.loose = false; s.moving = false; s.mv = null; }
+    if (e.k === 'at') { s.vis = sst(0, 0.6, t - e.t); s.x = e.x; s.z = e.z; s.place = e.place; s.near = false; s.loose = false; s.moving = false; s.mv = null; s.act = null; s.status = e.then; }
     else if (e.k === 'gone') { s.vis = Math.min(s.vis, 1 - sst(0, 0.8, t - e.t)); }
     else if (e.k === 'side') s.side = e.side;
+    else if (e.k === 'tag') s.status = e.text;
     else if (e.k === 'name') { s.name = e.name; s.lead = e.lead || 0; }
     else if (e.k === 'boat') s.boat = e.boat;
     else if (e.k === 'size') { s.size = e.size; if (e.note !== undefined) s.note = e.note; }
@@ -140,6 +144,8 @@ export function tokenAt(o, t) {
         s.dx = 2 * a * (e.cx - e.x0) + 2 * u * (e.x - e.cx); s.dz = 2 * a * (e.cz - e.z0) + 2 * u * (e.z - e.cz);
       }
       s.moving = u0 < 1; s.mv = e; s.u = u; s.place = e.place; s.near = e.near; s.loose = e.loose; s.since = t - e.t1;
+      // 行军时牌子上写“去做什么”，到了以后写“在做什么”
+      s.act = t < Math.max(e.hold, e.t1 + 2) ? e.tag : null; s.status = u0 >= 1 ? (e.then === undefined ? null : e.then) : null;
     }
   }
   return s;

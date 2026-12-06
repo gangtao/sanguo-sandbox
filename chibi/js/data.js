@@ -12,7 +12,7 @@ export const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; r
 export const S = { D: null, rivers: null, meta: null, P: {}, R: {}, acts: [], beats: [], TOTAL: 0, tok: {}, fx: [], vgs: [], marks: [] };
 export let MAJOR = new Set();
 const LEAD = 3.2;
-const LIGHT = { overcast: 'day', harsh: 'dusk', dark: 'night', dawn: 'dawn' };
+const LIGHT = { overcast: 'day', day: 'day', harsh: 'sunny', sunny: 'sunny', dusk: 'dusk', dark: 'night', night: 'night', dawn: 'dawn' };
 
 export async function load() {
   const [D, rivers, meta] = await Promise.all(['chibi.json', 'map/rivers.json', 'map/meta.json'].map(u => fetch(u).then(r => r.json())));
@@ -30,11 +30,11 @@ export async function load() {
   // 时间轴
   let t = 0;
   for (const a of D.acts) {
-    const act = { id: a.id, title: a.title, date: a.date.replace(/（\d+）/g, ''), cause: a.cause, light: LIGHT[a.light] || 'day', seg: a.seg, start: t, beats: [] };
+    const act = { id: a.id, title: a.title, date: a.date.replace(/（\d+）/g, ''), cause: a.cause, light: LIGHT[a.light] || 'day', season: a.season || 'autumn', seg: a.seg, start: t, beats: [] };
     let bt = t + LEAD, map = 'wide';
     a.beats.forEach((b, i) => {
       const n = b.text.length;
-      let d = Math.max(3 + 0.2 * n, b.hold || 0);
+      let d = Math.max(3 + 0.19 * n, b.hold || 0);
       // 同一支部队在一拍里连走几段时首尾相接，节拍要等最后一段走完
       const busy = {};
       for (const m of b.moves || []) if (m.to) { const e = Math.max(m.delay || 0, busy[m.id] || 0) + (m.fast ? 4 : m.slow ? 9 : 6); busy[m.id] = e; d = Math.max(d, e + 1.5); }
@@ -42,7 +42,7 @@ export async function load() {
       for (const f of b.fx || []) if (f.dur) d = Math.max(d, (f.delay || 0) + f.dur);
       if (i === a.beats.length - 1) d += 1.5;
       if (b.map) map = b.map;
-      const beat = { act, i, t0: bt, t1: bt + d, d, light: LIGHT[b.light] || act.light, text: b.text, quote: b.quote, src: D.sources[b.src] || '', map, raw: b, gi: S.beats.length };
+      const beat = { act, i, t0: bt, t1: bt + d, d, light: LIGHT[b.light] || act.light, season: b.season || act.season, calm: !!b.calm, wind: b.wind || 0, text: b.text, quote: b.quote, src: D.sources[b.src] || '', map, raw: b, gi: S.beats.length };
       act.beats.push(beat); S.beats.push(beat); bt += d;
     });
     act.end = bt; t = bt; S.acts.push(act);
@@ -51,6 +51,8 @@ export async function load() {
   S.beatOf = (aid, i) => S.acts.find(a => a.id === aid).beats[i];
   S.vgs = D.stages.map(v => { const b0 = S.beatOf(v.act, v.b0), b1 = S.beatOf(v.act, v.b1); return { ...v, t0: b0.t0, t1: b1.t1, beats: S.acts.find(a => a.id === v.act).beats.slice(v.b0, v.b1 + 1), P: S.P[v.place] }; });
   for (const v of S.vgs) for (const b of v.beats) b.vg = v;
+  // shake：冲击的一下（刺倒、撞船、楼塌），镜头抖一抖
+  S.shakes = []; for (const v of S.vgs) for (const tau of v.shake || []) { const b = v.beats[Math.min(v.beats.length - 1, Math.floor(tau))]; S.shakes.push(b.t0 + (tau - Math.floor(tau)) * b.d); }
   S.marks = D.marks.map(([name, a, i]) => ({ name, t: S.beatOf(a, i).t0 }));
   buildTokens(); buildFx();
 }
@@ -108,15 +110,16 @@ function buildTokens() {
   for (const b of S.beats) for (const m of b.raw.moves || []) {
     const o = S.tok[m.id]; if (!o) { console.warn('无此部队', m.id); continue; }
     let T = b.t0 + (m.delay || 0);
-    if (m.at) { const p = S.P[m.at]; T = Math.max(T, last[m.id]); o.ev.push({ k: 'at', t: T, x: p.x, z: p.z, place: m.at }); cur[m.id] = { x: p.x, z: p.z, place: m.at, off: !!p.offmap }; last[m.id] = T; }
+    if (m.at) { const p = S.P[m.at]; T = Math.max(T, last[m.id]); o.ev.push({ k: 'at', t: T, x: p.x, z: p.z, place: m.at, then: m.tag || null }); cur[m.id] = { x: p.x, z: p.z, place: m.at, off: !!p.offmap }; last[m.id] = T; }
     else if (m.to) {
       const p = S.P[m.to], c = cur[m.id]; T = Math.max(T, last[m.id]);
       if (m.boat !== undefined) o.ev.push({ k: 'boat', t: T, boat: m.boat });
       const dur = m.fast ? 4 : m.slow ? 9 : 6, path = makePath(c, p, m, b.gi * 7 + o.idx), end = path.pts[path.pts.length - 1];
-      const e = { k: 'to', t: T, t1: T + dur, ...path, x: end[0], z: end[1], place: m.to, from: c.place, near: (m.stop || 1) < 1, night: !!m.night, fast: !!m.fast, rout: !!m.rout, river: m.river || null };
+      const e = { k: 'to', t: T, t1: T + dur, ...path, x: end[0], z: end[1], place: m.to, from: c.place, near: (m.stop || 1) < 1, night: !!m.night, tag: m.tag || null, then: m.then, hold: b.t1, fast: !!m.fast, rout: !!m.rout, river: m.river || null };
       o.ev.push(e); (b.mvs ||= []).push({ o, e });
       cur[m.id] = { x: end[0], z: end[1], place: m.to, off: !!p.offmap }; last[m.id] = T + dur;
     }
+    else if (m.tag !== undefined && !m.to && !m.at) o.ev.push({ k: 'tag', t: T, text: m.tag || null });
     else if (m.gone) { T = Math.max(T, last[m.id]); o.ev.push({ k: 'gone', t: T }); }
     else if (m.side) o.ev.push({ k: 'side', t: T, side: m.side });
     else if (m.size !== undefined) o.ev.push({ k: 'size', t: T, size: m.size, note: m.note });
@@ -128,19 +131,22 @@ function buildTokens() {
 // 任意时刻的部队状态（纯函数）
 const _q = { x: 0, z: 0, dx: 0, dz: 0 };
 export function tokenAt(o, t) {
-  const s = { id: o.id, vis: 0, x: 0, z: 0, moving: false, side: o.side, size: o.size, note: o.note, place: null, near: false, mv: null, u: 0, dx: 0, dz: 0, boat: o.boat || false };
+  const s = { id: o.id, vis: 0, x: 0, z: 0, moving: false, side: o.side, size: o.size, note: o.note, place: null, near: false, mv: null, u: 0, dx: 0, dz: 0, act: null, status: null, boat: o.boat || false };
   if (o.pos0) { s.vis = 1; s.x = o.pos0.x; s.z = o.pos0.z; s.place = o.pos0.place; }
   for (const e of o.ev) {
     if (e.t > t) break;
-    if (e.k === 'at') { s.vis = sst(0, 0.6, t - e.t); s.x = e.x; s.z = e.z; s.place = e.place; s.near = false; s.moving = false; s.mv = null; }
+    if (e.k === 'at') { s.vis = sst(0, 0.6, t - e.t); s.x = e.x; s.z = e.z; s.place = e.place; s.near = false; s.moving = false; s.mv = null; s.act = null; s.status = e.then; }
     else if (e.k === 'gone') { s.vis = Math.min(s.vis, 1 - sst(0, 0.8, t - e.t)); }
     else if (e.k === 'side') s.side = e.side;
+    else if (e.k === 'tag') s.status = e.text;
     else if (e.k === 'boat') s.boat = e.boat;
     else if (e.k === 'size') { s.size = e.size; if (e.note !== undefined) s.note = e.note; }
     else {
       const u0 = clamp((t - e.t) / (e.t1 - e.t), 0, 1), u = u0 * u0 * (3 - 2 * u0);
       pathAt(e, u, _q); s.x = _q.x; s.z = _q.z; s.dx = _q.dx; s.dz = _q.dz;
       s.moving = u0 < 1; s.mv = e; s.u = u; s.place = e.place; s.near = e.near; s.since = t - e.t1;
+      // 行军时牌子上写“去做什么”，到了以后写“在做什么”
+      s.act = t < Math.max(e.hold, e.t1 + 2) ? e.tag : null; s.status = u0 >= 1 ? (e.then === undefined ? null : e.then) : null;
     }
   }
   return s;

@@ -212,6 +212,56 @@ forces = {
     'ganning': {'value': '仅满千人', 'src': 'ganning', 'quote': '僅滿千人'}, 'niujin': {'value': '三百人', 'src': 'caoren', 'quote': '乃募得三百人'},
     'guanyu_cut': {'value': '关羽绝北道', 'src': 'litong', 'quote': '刘备与周瑜围曹仁於江陵，别遣关羽绝北道'},
 }
+
+# ───── 打磨层：季节、天光、行动牌、震动（2026-12 第三轮）─────
+A = {a['id']: a for a in acts}
+# 季节：cold 是南方不下雪的冬天。赤壁在冬天（黄盖落水“时寒”）；江陵相持一年多，季节按时间往后排（推想）
+for id, se in dict(prologue='autumn', changban='autumn', alliance='cold', meet='cold', plan='cold', fire='cold', huarong='cold', jiangling='cold', epilogue='autumn').items(): A[id]['season'] = se
+for i, se in {3: 'spring', 4: 'spring', 5: 'spring', 6: 'summer', 7: 'summer', 8: 'autumn'}.items(): A['jiangling']['beats'][i]['season'] = se
+# 天光：day 阴天、sunny 晴、dusk 黄昏、dawn 拂晓、night 夜。史书没写时辰的属画面推想
+for id, li in dict(prologue='sunny', changban='day', alliance='day', meet='day', plan='night', fire='dusk', huarong='day', jiangling='day', epilogue='sunny').items(): A[id]['light'] = li
+A['changban']['beats'][4]['light'] = 'dusk'       # 一日一夜急追
+for i in (5, 6, 7): A['changban']['beats'][i]['light'] = 'dawn'
+A['changban']['beats'][8]['light'] = 'day'
+A['alliance']['beats'][6]['light'] = 'dusk'       # 拔刀斫案
+A['alliance']['beats'][7]['light'] = 'day'
+A['plan']['beats'][2]['light'] = 'day'
+for i in (3, 4, 5): A['fire']['beats'][i]['light'] = 'night'  # 烟炎张天，烧到夜里
+A['huarong']['beats'][0]['light'] = 'dawn'
+for b in A['fire']['beats']: b['wind'] = -1.2      # 东南风急：飘的东西往西北去
+for b in A['huarong']['beats'][:3]: b['wind'] = -0.8
+# 行动牌：行军时牌子上写“去做什么”（不超过七个字），then 是到了以后“在做什么”
+def tag(act, beat, id, nth, text, then=None):
+    ms = [m for m in A[act]['beats'][beat].get('moves', []) if m['id'] == id and ('to' in m or 'at' in m)]
+    m = ms[nth]; m['tag'] = text
+    if then: m['then'] = then
+for a in [
+    ('prologue', 3, 'cao_main', 1, '大军南下', '刘琮迎降'),
+    ('changban', 0, 'liubei', 0, '弃樊城南撤'), ('changban', 1, 'liubei', 0, '带百姓南撤'), ('changban', 1, 'guanyu', 1, '走汉水 约会江陵'),
+    ('changban', 3, 'lusu', 1, '吊丧 探虚实'), ('changban', 3, 'lusu', 2, '兼程迎刘备'),
+    ('changban', 4, 'cao_main', 0, '轻装急进'), ('changban', 4, 'cao_main', 1, '五千精骑急追'),
+    ('changban', 5, 'liubei', 0, '数十骑逃走'),
+    ('changban', 9, 'liubei', 0, '斜趋汉津'), ('changban', 9, 'guanyu', 0, '船队接应'), ('changban', 9, 'liuqi', 0, '带万人接应'), ('changban', 9, 'liubei', 1, '同往夏口'), ('changban', 9, 'guanyu', 1, '同往夏口'),
+    ('changban', 10, 'cao_main', 0, '南下取江陵', '得荆州水军'),
+    ('alliance', 0, 'zhugeliang', 1, '出使求援'), ('alliance', 7, 'zhouyu', 1, '三万水军西上'),
+    ('meet', 0, 'liubei', 0, '移驻樊口'), ('meet', 0, 'zhouyu', 0, '来会刘备'),
+    ('meet', 2, 'cao_main', 0, '顺江东下'),
+    ('meet', 3, 'zhouyu', 0, '逆江迎敌'), ('meet', 3, 'liubei', 0, '随周瑜西进'), ('meet', 3, 'cao_main', 0, '顺流东下'), ('meet', 3, 'zhouyu', 1, '赤壁遇敌'),
+    ('meet', 4, 'cao_main', 0, '初战不利 退江北', '乌林扎营'), ('meet', 4, 'cao_fleet', 0, '战船首尾相接'),
+    ('plan', 2, 'xinshi', 1, '送诈降书'), ('plan', 2, 'xinshi', 2, '回报'),
+    ('fire', 0, 'huanggai', 1, '十船在前 举帆'), ('fire', 2, 'huanggai', 0, '点火冲阵'), ('fire', 4, 'zhouyu', 0, '擂鼓跟进'),
+    ('huarong', 0, 'cao_main', 0, '烧船步行败退'), ('huarong', 3, 'cao_main', 0, '退往江陵'), ('huarong', 3, 'liubei', 0, '追到华容'),
+    ('huarong', 4, 'zhouyu', 0, '水路追到南郡'), ('huarong', 4, 'liubei', 0, '陆路追击'), ('huarong', 4, 'caoren', 0, '留守江陵'), ('huarong', 4, 'cao_main', 0, '北还'), ('huarong', 4, 'yuejin', 0, '守襄阳'),
+    ('jiangling', 3, 'ganning', 1, '西取夷陵'), ('jiangling', 3, 'ganning', 2, '占城'), ('jiangling', 3, 'caoren_d', 1, '围甘宁', '围城'),
+    ('jiangling', 5, 'zhouyu', 0, '救甘宁'), ('jiangling', 5, 'caoren_d', 0, '败退'), ('jiangling', 5, 'zhouyu', 1, '回师江陵'), ('jiangling', 5, 'lingtong', 0, '留守大营'),
+    ('jiangling', 6, 'zhouyu', 0, '渡江决战'),
+    ('jiangling', 8, 'guanyu', 0, '绝北道'), ('jiangling', 8, 'caoren', 0, '弃城北走'),
+    ('epilogue', 0, 'zhouyu', 0, '进驻江陵'), ('epilogue', 0, 'liubei', 0, '屯公安'),
+]: tag(*a)
+SH = dict(chaisang=[5.42], fire=[2.36, 3.5])
+for s in stages:
+    if s['id'] in SH: s['shake'] = SH[s['id']]
+
 for e in edges: e['from'] = e.pop('from_')
 D = dict(title='赤壁之战', span='建安十三年（208）七月至十四年（209）', mapTitle='赤 壁 之 战 舆 图', mapSub='建安十三年至十四年　荆州 · 江夏 · 豫章之间',
          note='一条连贯时间轴，从头播到尾。史料原文逐字摘自《三国志》及裴松之注；演义里的草船借箭、借东风、连环计、关羽华容道放曹等情节史书无载，不采用。乌林、赤壁的具体位置及各地坐标为推测。',

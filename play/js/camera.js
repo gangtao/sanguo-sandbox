@@ -72,8 +72,10 @@ export function applyCamera(t, dt, snap) {
   const c = C.cur, k = snap ? 1 : 1 - Math.exp(-dt * (C.manual ? 14 : 7));
   c.x = lerp(c.x, tgt.x, k); c.z = lerp(c.z, tgt.z, k); c.d = lerp(c.d, tgt.d, k); c.p = lerp(c.p, tgt.p, k);
   const cam = C.camera;
-  cam.position.set(c.x, 0.5 + c.d * Math.sin(c.p), c.z + c.d * Math.cos(c.p));
-  cam.lookAt(c.x, 0.5, c.z); cam.updateMatrixWorld(); cam.getWorldDirection(C.vd);
+  // 冲击震动：半秒内衰减的小抖
+  let sx = 0, sy = 0; for (const t0 of S.shakes || []) { const u = t - t0; if (u >= 0 && u < 0.55) { const a = c.d * 0.012 * Math.exp(-u * 7); sx += a * Math.sin(u * 62); sy += a * 0.7 * Math.cos(u * 47); } }
+  cam.position.set(c.x + sx, 0.5 + c.d * Math.sin(c.p) + sy, c.z + c.d * Math.cos(c.p));
+  cam.lookAt(c.x + sx, 0.5 + sy, c.z); cam.updateMatrixWorld(); cam.getWorldDirection(C.vd);
 }
 const _v = new THREE.Vector3();
 // 世界点 → 屏幕像素，并给出该处每单位像素数

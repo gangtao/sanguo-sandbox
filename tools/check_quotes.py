@@ -1,4 +1,4 @@
-"""逐条核对 data/guandu.json 里的引文是否逐字出现在《三国志》原文里。
+"""逐条核对 play/guandu.json 里的引文是否逐字出现在《三国志》原文里。
 用法：python3 tools/check_quotes.py <原文目录>
 原文目录里放 s001.txt（武帝纪）s006.txt（袁绍传）s036.txt（关羽传）s017.txt（于禁、乐进传），
 取自 raw.githubusercontent.com/alexamies/chinesenotes.com/master/corpus/sanguozhi/sanguozhiNNN.txt"""
@@ -16,7 +16,7 @@ except Exception:
 def norm(s):
     s = re.sub(r'[「」『』“”：，。！？、；\s]', '', s)
     return t2s(s) if t2s else s
-d = json.loads((root/'data/guandu.json').read_text())
+d = json.loads((root/'play/guandu.json').read_text())
 items = []
 for a in d['acts']:
     for b in a['beats']:

@@ -31,7 +31,7 @@
 ## 目录
 
 - `index.html`、`assets/`：GitHub Pages 首页和三场战役的封面图。
-- `play/`、`chibi/`、`yiling/`：三场战役的网页本体，结构相同：`index.html` 加 `js/` 模块、剧本 JSON、`map/`（真实高程烘焙的地形和河道）、`wk.woff2`（霞鹜文楷子集）、`review.md`（逐拍复审清单）。赤壁和夷陵目录下还有各自的 `prompt.md` 和 `tools/`。
+- `play/`、`chibi/`、`yiling/`：三场战役的网页本体，结构相同：`index.html` 加 `js/` 模块、剧本 JSON、`map/`（真实高程烘焙的地形和河道）、`wk.woff2`（霞鹜文楷子集）、`review.md`（逐拍复审清单）。`js/atmos.js` 是三场共用的氛围层（四季、昼夜、阴影、夜间灯火）。赤壁和夷陵目录下还有各自的 `prompt.md` 和 `tools/`。
 - `prompt.md`：官渡版的完整提示词，包括史实规矩、叙事连贯、Q 版画面、标签分层、名场面戏台和自查方法。后两战在此基础上扩充。
 - `tools/`：通用工具。
   - `shot.js`、`rshot.js`、`tile.py`：截图自查；

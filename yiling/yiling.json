@@ -402,7 +402,8 @@
      "moves": [
       {
        "id": "guanyu",
-       "to": "xiangyang"
+       "to": "xiangyang",
+       "tag": "北攻樊城"
       },
       {
        "id": "mifang",
@@ -423,12 +424,14 @@
       {
        "id": "lvmeng",
        "to": "gongan",
-       "fast": 1
+       "fast": 1,
+       "tag": "沿江偷袭"
       },
       {
        "id": "lvmeng",
        "to": "jiangling",
-       "fast": 1
+       "fast": 1,
+       "tag": "取江陵"
       },
       {
        "id": "mifang",
@@ -450,7 +453,8 @@
        "side": "wu",
        "delay": 8.5
       }
-     ]
+     ],
+     "light": "dusk"
     },
     {
      "text": "陆逊另带一路往西，拿下夷道、秭归，回头驻在夷陵，把住三峡的出口，防着蜀地来的兵。",
@@ -465,17 +469,21 @@
       {
        "id": "luxun",
        "to": "yidao",
-       "fast": 1
+       "fast": 1,
+       "tag": "西取夷道"
       },
       {
        "id": "luxun",
        "to": "zigui",
-       "fast": 1
+       "fast": 1,
+       "tag": "取秭归"
       },
       {
        "id": "luxun",
        "to": "yiling",
-       "fast": 1
+       "fast": 1,
+       "tag": "回驻夷陵",
+       "then": "守峡口"
       },
       {
        "id": "sunquan",
@@ -485,9 +493,11 @@
       {
        "id": "sunquan",
        "to": "gongan",
-       "delay": 2
+       "delay": 2,
+       "tag": "进驻公安"
       }
-     ]
+     ],
+     "light": "day"
     },
     {
      "text": "关羽赶回来，家已经没了。他退到麦城，手下的兵一路走一路散。",
@@ -502,19 +512,22 @@
       {
        "id": "guanyu",
        "to": "dangyang",
-       "fast": 1
+       "fast": 1,
+       "tag": "回救荆州"
       },
       {
        "id": "guanyu",
        "to": "maicheng",
-       "fast": 1
+       "fast": 1,
+       "tag": "退守麦城"
       },
       {
        "id": "guanyu",
        "size": 1,
        "delay": 6
       }
-     ]
+     ],
+     "light": "dusk"
     },
     {
      "text": "孙权早让朱然、潘璋堵住了小路。十二月，关羽逃到章乡，被潘璋的部下捉住，随后被杀。荆州从此归了孙权。",
@@ -529,7 +542,8 @@
       {
        "id": "panzhang",
        "to": "zhangxiang",
-       "fast": 1
+       "fast": 1,
+       "tag": "堵住小路"
       },
       {
        "id": "guanyu",
@@ -539,7 +553,8 @@
       {
        "id": "guanyu",
        "to": "zhangxiang",
-       "delay": 2.5
+       "delay": 2.5,
+       "tag": "突围被擒"
       },
       {
        "id": "guanyu",
@@ -549,7 +564,8 @@
       {
        "id": "panzhang",
        "to": "jiangling",
-       "delay": 11.5
+       "delay": 11.5,
+       "tag": "回江陵"
       },
       {
        "id": "panzhang",
@@ -561,16 +577,18 @@
        "gone": true,
        "delay": 17.5
       }
-     ]
+     ],
+     "light": "dusk"
     }
-   ]
+   ],
+   "season": "cold"
   },
   {
    "id": "march",
    "title": "刘备东征",
    "date": "章武元年夏至冬",
    "seg": "章武元年",
-   "light": "day",
+   "light": "sunny",
    "cause": "丢了荆州，死了关羽。刘备称帝后的第一件事，就是找孙权算账。",
    "beats": [
     {
@@ -597,7 +615,8 @@
      "moves": [
       {
        "id": "sunquan",
-       "to": "wuchang"
+       "to": "wuchang",
+       "tag": "移驻武昌"
       },
       {
        "id": "sunquan",
@@ -607,7 +626,8 @@
       {
        "id": "liubei",
        "to": "baidi",
-       "delay": 3
+       "delay": 3,
+       "tag": "大军东下"
       },
       {
        "id": "liyi",
@@ -618,7 +638,8 @@
        "place": "baidi",
        "side": "shu"
       }
-     ]
+     ],
+     "season": "autumn"
     },
     {
      "text": "吴将李异、刘阿守在巫县和秭归。蜀将吴班、冯习从巫县一路打过去，打垮了他们，推进到秭归。",
@@ -633,24 +654,28 @@
       {
        "id": "front",
        "to": "wu",
-       "fast": 1
+       "fast": 1,
+       "tag": "攻巫县"
       },
       {
        "id": "liyi",
        "to": "zigui",
        "delay": 5,
-       "fast": 1
+       "fast": 1,
+       "tag": "败退"
       },
       {
        "id": "front",
        "to": "zigui",
-       "delay": 6.5
+       "delay": 6.5,
+       "tag": "进到秭归"
       },
       {
        "id": "liyi",
        "to": "yiling",
        "delay": 10.5,
-       "fast": 1
+       "fast": 1,
+       "tag": "退走"
       },
       {
        "id": "liyi",
@@ -681,13 +706,15 @@
        "delay": 10,
        "dur": 3.5
       }
-     ]
+     ],
+     "season": "autumn"
     },
     {
      "text": "南边武陵山里的五溪蛮夷，也派人来请蜀军出兵，愿意响应。",
      "src": "xianzhu",
      "quote": "武陵五谿蠻夷遣使請兵",
-     "map": "wide"
+     "map": "wide",
+     "season": "autumn"
     },
     {
      "text": "孙权一面向曹丕称臣，免得两头挨打；一面任命陆逊为大都督，统领朱然、潘璋、韩当、徐盛、孙桓等五万人，到夷陵一线迎敌。",
@@ -706,7 +733,8 @@
       },
       {
        "id": "zhuran",
-       "to": "yiling"
+       "to": "yiling",
+       "tag": "西上拒蜀"
       },
       {
        "id": "sunhuan",
@@ -716,11 +744,14 @@
       {
        "id": "sunhuan",
        "to": "yidao",
-       "delay": 1.5
+       "delay": 1.5,
+       "tag": "进驻夷道"
       }
-     ]
+     ],
+     "season": "cold"
     }
-   ]
+   ],
+   "season": "summer"
   },
   {
    "id": "advance",
@@ -738,7 +769,8 @@
      "moves": [
       {
        "id": "liubei",
-       "to": "zigui"
+       "to": "zigui",
+       "tag": "进驻秭归"
       },
       {
        "id": "front",
@@ -756,7 +788,9 @@
        "to": "yiling",
        "delay": 6.5,
        "stop": 0.7,
-       "river": 1
+       "river": 1,
+       "tag": "水军顺江而下",
+       "then": "夹江扎营"
       }
      ]
     },
@@ -773,7 +807,8 @@
       {
        "id": "huangquan",
        "to": "yilingdao",
-       "delay": 3.5
+       "delay": 3.5,
+       "tag": "督江北军 防魏"
       }
      ]
     },
@@ -788,7 +823,9 @@
        "to": "xiaoting",
        "slow": 1,
        "bank": "s",
-       "cross": 1
+       "cross": 1,
+       "tag": "翻山进到猇亭",
+       "then": "猇亭大营"
       },
       {
        "id": "front",
@@ -796,7 +833,8 @@
        "slow": 1,
        "delay": 1,
        "bank": "s",
-       "cross": 1
+       "cross": 1,
+       "tag": "前部进涿乡"
       },
       {
        "id": "zhangnan",
@@ -810,9 +848,11 @@
        "slow": 1,
        "stop": 0.9,
        "bank": "s",
-       "cross": 1
+       "cross": 1,
+       "tag": "前锋"
       }
-     ]
+     ],
+     "season": "spring"
     },
     {
      "text": "他派马良从佷山往南，去武陵安抚五溪蛮夷。蛮夷各部纷纷响应，首领沙摩柯带兵来助战。",
@@ -826,7 +866,8 @@
       },
       {
        "id": "maliang",
-       "to": "henshan"
+       "to": "henshan",
+       "tag": "南下联络蛮夷"
       },
       {
        "id": "maliang",
@@ -845,9 +886,11 @@
       {
        "id": "shamoke",
        "to": "maanshan",
-       "delay": 9.5
+       "delay": 9.5,
+       "tag": "带兵助战"
       }
-     ]
+     ],
+     "season": "spring"
     },
     {
      "text": "蜀军前锋张南又往前推，把吴将孙桓围在了夷道城里。",
@@ -858,7 +901,9 @@
       {
        "id": "zhangnan",
        "to": "yidao",
-       "stop": 0.82
+       "stop": 0.82,
+       "tag": "围孙桓",
+       "then": "围夷道"
       }
      ],
      "fx": [
@@ -874,7 +919,8 @@
        "delay": 5.5,
        "dur": 4
       }
-     ]
+     ],
+     "season": "spring"
     },
     {
      "text": "从巫峡到夷陵地界，蜀军沿路扎下几十座营寨，一座连着一座。",
@@ -887,16 +933,18 @@
        "delay": 0.5
       }
      ],
-     "hold": 11
+     "hold": 11,
+     "season": "spring"
     }
-   ]
+   ],
+   "season": "cold"
   },
   {
    "id": "standoff",
    "title": "陆逊不战",
    "date": "章武二年二月至六月",
    "seg": "二月至六月",
-   "light": "day",
+   "light": "sunny",
    "cause": "蜀军气势正盛，吴军将领个个想打。新上任的大都督陆逊，偏偏按兵不动。",
    "beats": [
     {
@@ -962,7 +1010,8 @@
        "to": "zhuoxiang",
        "bank": "s",
        "cross": 1,
-       "delay": 1
+       "delay": 1,
+       "tag": "舍船上岸"
       },
       {
        "id": "navy",
@@ -974,15 +1023,18 @@
        "gone": true,
        "delay": 8
       }
-     ]
+     ],
+     "season": "summer"
     },
     {
      "text": "北边的曹丕听说蜀军立起栅栏、连营七百多里，对群臣说：“刘备不懂用兵，哪有连营七百里还能打仗的？孙权报捷的文书就要到了。”",
      "src": "wendi",
      "quote": "備不曉兵，豈有七百里營可以拒敵者乎",
-     "map": "wide"
+     "map": "wide",
+     "season": "summer"
     }
-   ]
+   ],
+   "season": "spring"
   },
   {
    "id": "fire",
@@ -1011,7 +1063,9 @@
      "text": "他下令每个兵拿一把茅草，用火攻。蜀军的营寨是木头栅栏围的，一点就着。",
      "src": "luxun",
      "quote": "乃敕各持一把茅，以火攻拔之",
-     "hold": 12
+     "hold": 12,
+     "light": "dusk",
+     "wind": 0.8
     },
     {
      "text": "一处得手，陆逊立刻指挥各路同时进攻。朱然打垮蜀军前锋，截断了后路；韩当他们猛攻涿乡。火一座营接一座营地烧过去。",
@@ -1023,7 +1077,8 @@
        "id": "zhuran",
        "to": "yidao",
        "fast": 1,
-       "stop": 0.8
+       "stop": 0.8,
+       "tag": "断蜀军后路"
       },
       {
        "id": "zhangnan",
@@ -1041,7 +1096,8 @@
        "delay": 1.5,
        "fast": 1,
        "stop": 0.8,
-       "cross": 1
+       "cross": 1,
+       "tag": "攻涿乡"
       },
       {
        "id": "panzhang",
@@ -1054,20 +1110,23 @@
        "delay": 3,
        "fast": 1,
        "stop": 0.78,
-       "cross": 1
+       "cross": 1,
+       "tag": "攻涿乡"
       },
       {
        "id": "luxun",
        "to": "xiaoting",
        "delay": 2,
        "stop": 0.75,
-       "cross": 1
+       "cross": 1,
+       "tag": "各路总攻"
       },
       {
        "id": "sunhuan",
        "to": "xiaoting",
        "delay": 7,
-       "stop": 0.5
+       "stop": 0.5,
+       "tag": "出城反击"
       }
      ],
      "fx": [
@@ -1088,7 +1147,9 @@
        "dur": 4
       }
      ],
-     "hold": 21
+     "hold": 21,
+     "light": "dusk",
+     "wind": 0.8
     },
     {
      "text": "张南、冯习和沙摩柯都战死了，冯习是被潘璋的部下杀的。蜀军四十多座营寨被攻破，杜路、刘宁走投无路，只好投降。",
@@ -1105,9 +1166,12 @@
        "gone": true,
        "delay": 4
       }
-     ]
+     ],
+     "light": "dusk",
+     "wind": 0.8
     }
-   ]
+   ],
+   "season": "summer"
   },
   {
    "id": "rout",
@@ -1130,7 +1194,8 @@
       {
        "id": "liubei",
        "to": "maanshan",
-       "fast": 1
+       "fast": 1,
+       "tag": "退上马鞍山"
       },
       {
        "id": "luxun",
@@ -1139,7 +1204,8 @@
        "off": [
         9,
         5
-       ]
+       ],
+       "tag": "四面合围"
       },
       {
        "id": "handang",
@@ -1211,13 +1277,15 @@
        "to": "zigui",
        "fast": 1,
        "bank": "s",
-       "cross": 1
+       "cross": 1,
+       "tag": "退回秭归"
       },
       {
        "id": "sunhuan",
        "to": "kuidao",
        "delay": 1,
-       "fast": 1
+       "fast": 1,
+       "tag": "抄前截路"
       },
       {
        "id": "liubei",
@@ -1225,14 +1293,16 @@
        "delay": 6.5,
        "fast": 1,
        "stop": 0.72,
-       "bow": 0.42
+       "bow": 0.42,
+       "tag": "走山路西逃"
       },
       {
        "id": "luxun",
        "to": "zigui",
        "delay": 5,
        "stop": 0.55,
-       "bank": "s"
+       "bank": "s",
+       "tag": "追击"
       },
       {
        "id": "zhuran",
@@ -1260,13 +1330,15 @@
       {
        "id": "liubei",
        "to": "baidi",
-       "fast": 1
+       "fast": 1,
+       "tag": "逃进白帝城"
       },
       {
        "id": "sunhuan",
        "to": "wu",
        "delay": 1,
-       "stop": 0.3
+       "stop": 0.3,
+       "tag": "追到巫县"
       }
      ],
      "fx": [
@@ -1293,7 +1365,8 @@
      "light": "dawn",
      "hold": 13
     }
-   ]
+   ],
+   "season": "summer"
   },
   {
    "id": "after",
@@ -1312,7 +1385,8 @@
       {
        "id": "huangquan",
        "to": "xiangyang",
-       "slow": 1
+       "slow": 1,
+       "tag": "北投魏国"
       },
       {
        "id": "huangquan",
@@ -1341,7 +1415,8 @@
        "id": "liyi",
        "to": "baidi",
        "stop": 0.8,
-       "bank": "n"
+       "bank": "n",
+       "tag": "追到白帝附近"
       },
       {
        "id": "zhaoyun",
@@ -1351,12 +1426,14 @@
       {
        "id": "zhaoyun",
        "to": "baidi",
-       "delay": 5.5
+       "delay": 5.5,
+       "tag": "从江州来援"
       },
       {
        "id": "liyi",
        "to": "wu",
-       "delay": 9
+       "delay": 9,
+       "tag": "退兵"
       },
       {
        "place": "wu",
@@ -1387,7 +1464,8 @@
       },
       {
        "id": "luxun",
-       "to": "yiling"
+       "to": "yiling",
+       "tag": "收兵回防"
       },
       {
        "id": "panzhang",
@@ -1412,7 +1490,8 @@
       {
        "id": "zhuran",
        "to": "jiangling",
-       "delay": 1.5
+       "delay": 1.5,
+       "tag": "回防江陵"
       }
      ]
     },
@@ -1429,7 +1508,8 @@
       {
        "id": "wei",
        "to": "jiangling",
-       "stop": 0.93
+       "stop": 0.93,
+       "tag": "南下围江陵"
       }
      ],
      "fx": [
@@ -1450,7 +1530,8 @@
       {
        "id": "wei",
        "to": "xiangyang",
-       "fast": 1
+       "fast": 1,
+       "tag": "撤围北还"
       },
       {
        "id": "wei",
@@ -1467,7 +1548,8 @@
      "moves": [
       {
        "id": "zhaoyun",
-       "to": "jiangzhou"
+       "to": "jiangzhou",
+       "tag": "回江州"
       },
       {
        "id": "zhaoyun",
@@ -1478,9 +1560,11 @@
        "id": "zhuge",
        "at": "chengdu"
       }
-     ]
+     ],
+     "season": "cold"
     }
-   ]
+   ],
+   "season": "autumn"
   },
   {
    "id": "baidi",
@@ -1498,7 +1582,8 @@
      "moves": [
       {
        "id": "zhuge",
-       "to": "baidi"
+       "to": "baidi",
+       "tag": "赶赴永安"
       }
      ]
     },
@@ -1533,7 +1618,8 @@
        "delay": 1.5
       }
      ],
-     "light": "day"
+     "light": "day",
+     "season": "summer"
     },
     {
      "text": "五月，灵柩从永安运回成都。刘禅即位，诸葛亮主持国政，重新和孙权结盟。",
@@ -1544,12 +1630,15 @@
       {
        "id": "zhuge",
        "to": "chengdu",
-       "slow": 1
+       "slow": 1,
+       "tag": "护灵柩回成都"
       }
      ],
-     "light": "day"
+     "light": "day",
+     "season": "summer"
     }
-   ]
+   ],
+   "season": "spring"
   }
  ]
 }

@@ -14,9 +14,9 @@ class Stage {
     this.vg = vg; this.g = new THREE.Group(); this.g.visible = false; scene.add(this.g);
     const p = vg.P; this.g.position.set(p.x, groundY(p.x, p.z) + 0.9, p.z);
     const b = new B(); b.cyl(0xfbf6ea, R, R * 0.985, 0.6, 0, -0.3, 0, null, 56);
-    this.g.add(mk(b.geo(), OUT_MID));
+    const disc = mk(b.geo(), OUT_MID); disc.castShadow = false; disc.receiveShadow = true; this.g.add(disc);
     const rb = new B(); rb.cyl(0xe9dfc8, R * 0.93, R * 0.93, 0.02, 0, 0.012, 0, null, 56).cyl(0xfbf6ea, R * 0.915, R * 0.915, 0.02, 0, 0.022, 0, null, 56);
-    this.g.add(new THREE.Mesh(rb.geo(), MAT));
+    const rim = new THREE.Mesh(rb.geo(), MAT); rim.receiveShadow = true; this.g.add(rim);
     this.actors = []; this.props = [];
   }
   // keys: [τ, x, z, yaw°, pose, {fall, vis, y, un, hp, hx}]
