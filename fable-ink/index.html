@@ -13,12 +13,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;white-space:nowrap;visibility:hidden;pointer-events:auto;cursor:pointer;line-height:1.15;will-change:transform;
   text-shadow:0 0 2px var(--paper),0 0 2px var(--paper),1px 1px 0 var(--paper),-1px -1px 0 var(--paper),1px -1px 0 var(--paper),-1px 1px 0 var(--paper),0 2px 3px var(--paper),0 -2px 3px var(--paper)}
-.place{font-size:17px;color:var(--ink);letter-spacing:.04em;padding:0 1px}
-.place.minor{font-size:14px;color:#4d453e}
+.place{font-size:15px;color:var(--ink);letter-spacing:.04em;padding:0 1px}
+.place.minor{font-size:12px;color:#4d453e}
 .tok{font-size:11px;text-align:center;color:#3a332d;padding:1px 3px}
 .tok b{display:block;font-size:14px;font-weight:normal;color:var(--ink)}
 .tok b::before{content:"";display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--c);margin-right:.3em;vertical-align:.02em;box-shadow:0 0 0 1px var(--paper)}
 .tok i{font-style:normal;display:block;color:#5a5048}
+.tok.slim{opacity:.8}.tok.slim i{display:none}.tok.slim b{font-size:12px}
+.place.hot{color:#8a2a1a}
 .geo{pointer-events:none;cursor:default}
 .river{font-size:14px;color:#4f7f8c;letter-spacing:.18em}
 .river.sm{font-size:12px}

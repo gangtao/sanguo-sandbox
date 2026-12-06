@@ -1,5 +1,5 @@
 // 界面：字幕、事件标签、进度条、地名与兵牌标签（屏幕避让）
-import { S, SIDECSS, clamp, sst, actAt, MAPW, MAPH, X, Z } from './data.js';
+import { S, SIDECSS, clamp, sst, actAt, MAPW, MAPH, X, Z, focusAt, MAJOR } from './data.js';
 import { C, project } from './camera.js';
 import { T as TER, groundY } from './terrain.js';
 
@@ -110,10 +110,13 @@ export function layoutLabels(act, stage, t, snap) {
     if (r.x1 < 0 || r.y1 < 0 || r.y0 > bottom) { hide(L); continue; }
     put(L, r); placed.push(r);
   }
-  // 兵牌标签
+  // 兵牌标签：正在讲的部队（行军中、这一拍有行动、字幕提到）写全，其余只写名字
+  const F = focusAt(t), far = sst(200, 560, C.cur.d), near = C.cur.d < 150;
   const tokRect = {};
   for (const T of act) {
     const L = UI.tok[T.o.id], st = T.st, pl = S.P[st.place];
+    const hot = near || st.moving || F.toks.has(T.o.id);
+    if (L.hot !== hot) { L.hot = hot; L.e.classList.toggle('slim', !hot); L.w = 0; }
     const foeAt = pl && pl.side && (pl.side === 'cao') !== (st.side === 'cao');
     const txt = (st.moving ? '往' : st.near ? '逼近' : foeAt ? (st.place === 'baima' ? '围' : '至') : pl && pl.offmap ? '在' : '驻') + (pl ? pl.name : '') + '　' + (T.o.note || '兵数史书未载');
     if (txt !== L.txt || L.side !== st.side) { L.txt = txt; L.side = st.side; L.e.lastChild.textContent = txt; L.e.style.setProperty('--c', SIDECSS[st.side]); L.w = 0; }
@@ -130,9 +133,13 @@ export function layoutLabels(act, stage, t, snap) {
   // 地名
   const stationed = {};
   for (const T of act) if (!T.st.moving && T.st.place && tokRect[T.o.id]) { const r = tokRect[T.o.id], q = stationed[T.st.place]; if (!q || r.y1 > q.y1) stationed[T.st.place] = r; }
-  const pls = Object.values(UI.place).sort((a, b) => (a.p.minor ? 1 : 0) - (b.p.minor ? 1 : 0));
+  const pls = Object.values(UI.place).sort((a, b) => (F.places.has(b.p.id) ? 2 : 0) - (F.places.has(a.p.id) ? 2 : 0) + (a.p.minor ? 1 : 0) - (b.p.minor ? 1 : 0));
   for (const L of pls) {
     const cr = cityR[L.p.id]; if (!cr) { hide(L); continue; }
+    // 全景只标要地和正在讲的地方；中景再加次要地名，近景全标
+    const hotP = F.places.has(L.p.id), show = hotP || near || (MAJOR.has(L.p.id) ? true : far < .5 && !L.p.minor) || (far < .15 && L.p.minor);
+    if (!show) { hide(L); continue; }
+    if (L.hotP !== hotP) { L.hotP = hotP; L.e.classList.toggle('hot', hotP); L.w = 0; }
     if (!L.w) measure(L);
     const w = L.w, h = L.h, cx = (cr.x0 + cr.x1) / 2, cy = (cr.y0 + cr.y1) / 2, cand = [], sr = stationed[L.p.id];
     if (sr) cand.push([(sr.x0 + sr.x1) / 2 - w / 2, sr.y1 + 1], [sr.x1 + 6, sr.y0 + (sr.y1 - sr.y0 - h) / 2], [sr.x0 - 6 - w, sr.y0 + (sr.y1 - sr.y0 - h) / 2], [(sr.x0 + sr.x1) / 2 - w / 2, sr.y1 + h + 2]);
@@ -147,7 +154,7 @@ export function layoutLabels(act, stage, t, snap) {
   for (const L of UI.geo) {
     if (!L.w) measure(L);
     let ok = null;
-    if (!(L.sm && C.cur.d > 420)) for (const [x, z] of L.pts) { project(x, groundY(x, z), z, _p); const r = rect(_p.x - L.w / 2, _p.y - L.h / 2, L.w, L.h); if (free(r)) { ok = r; break; } }
+    if (!(L.sm && C.cur.d > 260)) for (const [x, z] of L.pts) { project(x, groundY(x, z), z, _p); const r = rect(_p.x - L.w / 2, _p.y - L.h / 2, L.w, L.h); if (free(r)) { ok = r; break; } }
     if (ok) { put(L, ok); placed.push(ok); } else hide(L);
   }
 }

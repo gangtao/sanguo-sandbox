@@ -132,3 +132,15 @@ export function beatAt(t) {
 }
 export function actAt(t) { let r = S.acts[0]; for (const a of S.acts) if (a.start <= t) r = a; return r; }
 export function vgAt(t) { for (const v of S.vgs) if (t >= v.t0 && t < v.t1) return v; return null; }
+
+// 当前节拍“在讲”的地名和部队：字幕里提到的、这一拍有行动的；全景时只突出这些，其余淡出
+export const MAJOR = new Set(['ye', 'xu', 'guandu', 'baima', 'yanjin', 'wuchao', 'liyang', 'yangwu']);
+const _focus = new Map();
+export function focusAt(t) {
+  const b = beatAt(t); if (_focus.has(b)) return _focus.get(b);
+  const txt = b.text || '', places = new Set(), toks = new Set();
+  for (const p of Object.values(S.P)) if (p.name && txt.includes(p.name.replace(/（.*/, ''))) places.add(p.id);
+  for (const m of (b.raw.moves || [])) { toks.add(m.id); if (m.to) places.add(m.to); if (m.at) places.add(m.at); }
+  for (const o of Object.values(S.tok)) { const nm = (o.name || '').split(/[　 ]/)[0]; if (nm && nm.length >= 2 && txt.includes(nm)) toks.add(o.id); }
+  const r = { places, toks }; _focus.set(b, r); return r;
+}

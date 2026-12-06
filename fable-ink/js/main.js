@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { S, load, lerp, clamp, sst, actAt } from './data.js';
+import { S, load, lerp, clamp, sst, actAt , focusAt, MAJOR } from './data.js';
 import { buildTerrain, T as TER, groundY } from './terrain.js';
 import { C, initCamera, resize, applyCamera, project, pan, zoom, focus } from './camera.js';
 import { buildTroops, updateTroops, TR } from './troops.js';
@@ -34,7 +34,9 @@ function frame(dt, snap) {
     c.scr ||= { x: 0, y: 0, ppu: 1 };
     const p = c.p; c.g.visible = !(stage && Math.hypot(p.x - stage.vg.P.x, p.z - stage.vg.P.z) < 13);
     project(p.x, c.g.position.y, p.z, c.scr);
-    const s = c.s = Math.max(c.nat, (p.minor ? 18 : 23) / (2.3 * c.scr.ppu));
+    const F = focusAt(t), key = MAJOR.has(p.id) || F.places.has(p.id), px = (p.minor ? 9 : key ? 15 : 11) * (1 - .25 * far); // 全景时城池小，只有正在讲的和要地稍大
+    if (far > .5 && p.minor && !F.places.has(p.id)) c.g.visible = false;
+    const s = c.s = Math.max(c.nat, px / (2.3 * c.scr.ppu));
     c.g.scale.setScalar(s); c.g.rotation.x = -clamp((s / c.nat - 1) * 0.5, 0.12, 0.62) * (0.6 + 0.4 * far);
   }
   A.act = updateTroops(t, snap, stage ? stage.vg.P : null);
