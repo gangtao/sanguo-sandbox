@@ -1,5 +1,5 @@
 # 解说词口语化改写（用户 2026-12-06：要像讲故事，贴近大众，生动易懂）。史实、引文不动，只改 text 和 cause。
-# 用法：python3 tools/narration_plain.py fable-ink/guandu.json
+# 用法：python3 tools/narration_plain.py play/guandu.json
 import json, sys
 CAUSE = {
   'prologue': '北边是袁绍，南边是曹操，中间只隔着一条黄河，一场大战躲不掉了。',
