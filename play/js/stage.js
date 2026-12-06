@@ -4,6 +4,7 @@ import { S, lerp, clamp, sst, hash, SIDE } from './data.js';
 import { B, mk, MAT, OUT_MID, OUT_THIN, makeFigure, makeSoldier, pose, poseHorse, makeHorse, INK, GOLD, WOOD, STEEL, WHITE } from './chibi.js';
 import { groundY } from './terrain.js';
 import { makeFlame } from './troops.js';
+import { C } from './camera.js';
 
 const R = 11, M = 2.6, E = 1.4;
 export const ST = { stages: {}, active: null };
@@ -27,6 +28,7 @@ class Stage {
     v.beats.forEach((b, k) => { if (t >= b.t0) tau = k + clamp((t - b.t0) / b.d, 0, 1); });
     const sc = sst(v.t0, v.t0 + 1.0, t) * (1 - sst(v.t1 - 0.7, v.t1, t));
     this.g.scale.setScalar(Math.max(0.001, sc));
+    this.g.rotation.y = C.cur.h || 0; // 镜头转了，整座戏台跟着转，人物仍朝镜头；背景地图换角度
     for (const a of this.actors) {
       const K = a.keys; let i = 0; while (i < K.length - 1 && K[i + 1][0] <= tau) i++;
       const k0 = K[i], k1 = K[Math.min(i + 1, K.length - 1)], u0 = k1 === k0 ? 0 : clamp((tau - k0[0]) / (k1[0] - k0[0]), 0, 1), u = u0 * u0 * (3 - 2 * u0);
@@ -46,6 +48,12 @@ class Stage {
         pose(o, p, t, a.ph);
         if (o.unmounted) { o.inner.position.x = 1.25; o.inner.position.z = 0.3; }
       } else pose(o, p, t, a.ph);
+      // 预备—出手—收势：出手前先往后一缩、压低重心，出手后上身往前多送一点再收回
+      if (!o.mount) {
+        const hit = STRIKE.has(k1[4]) && !STRIKE.has(k0[4]) && k1 !== k0, did = STRIKE.has(k0[4]) && K[i - 1] && !STRIKE.has(K[i - 1][4]);
+        if (hit) { const w = sst(0.45, 0.85, u0) * (1 - sst(0.93, 1, u0)); o.upper.rotation.x -= 0.42 * w; o.inner.position.y -= 0.05 * w; o.head.rotation.x -= 0.15 * w; }
+        if (did) { const v = clamp((tau - k0[0]) / 0.12, 0, 1), w = Math.sin(v * Math.PI) * (v < 1 ? 1 : 0); o.upper.rotation.x += 0.3 * w; }
+      }
     }
     for (const p of this.props) p.upd(tau, t, p.obj);
   }
@@ -89,9 +97,12 @@ const P = {
   trench(len) { const b = new B(); b.box(0x5a4a3a, 0.9, 0.05, len, 0, 0.04, len / 2).box(0xcdb98e, 0.35, 0.3, len, -0.65, 0.12, len / 2).box(0xcdb98e, 0.3, 0.22, len, 0.62, 0.1, len / 2); return mk(b.geo(), OUT_THIN); },
   dirt() { const b = new B(); b.hemi(0xb89a6e, 0.55, 0, 0, 0, 0.7); return mk(b.geo(), OUT_THIN); },
   puff() { const b = new B(); b.sph(0xeee6d2, 0.5, 0, 0.4, 0).sph(0xeee6d2, 0.36, 0.5, 0.3, 0.1).sph(0xeee6d2, 0.36, -0.5, 0.3, 0); return mk(b.geo(), OUT_THIN); },
+  river() { const b = new B(); b.box(0x9cc9c4, 17, 0.04, 4.2, 0, 0.03, 0).box(0xbfe0d8, 16.6, 0.05, 0.25, 0, 0.05, -1.2).box(0xbfe0d8, 16.6, 0.05, 0.2, 0, 0.05, 0.9); const m = mk(b.geo(), OUT_THIN); m.castShadow = false; return m; },
+  boat() { const b = new B(); b.box(WOOD, 3.2, 0.4, 1.2, 0, 0.25, 0).box(0x6a5240, 3.4, 0.12, 1.35, 0, 0.48, 0).box(WOOD, 0.6, 0.5, 1.3, 1.5, 0.35, 0, [0, 0, 0.3]).cyl(0x6a5240, 0.04, 0.04, 2.4, 0.2, 1.6, 0, null, 6); return mk(b.geo(), OUT_THIN); },
   arrow() { const b = new B(); b.cyl(INK, 0.03, 0.03, 1.1, 0, 0, 0, [0, 0, 1.57], 4).cone(INK, 0.07, 0.2, 0.6, 0, 0, [0, 0, -1.57]); return new THREE.Mesh(b.geo(), MAT); },
 };
 const sol = (side, kind, v, horse) => makeSoldier(side, kind, v, horse);
+const STRIKE = new Set(['fight', 'strike', 'throw', 'ridefight']);
 const fallZ = (obj, k, dir = -1) => { obj.rotation.z = dir * k * 1.45; };
 const arc = (obj, u, a, b, h) => { obj.position.set(lerp(a[0], b[0], u), lerp(a[1], b[1], u) + Math.sin(u * Math.PI) * h, lerp(a[2], b[2], u)); };
 
@@ -186,6 +197,25 @@ const BUILD = {
       s.actor(sol('yuan', k, i % 2), E, [[0, x + 12, z, -60, 'walk'], [t1, x, z, -60, 'bow'], [SW + i * 0.02, x, z, -60, 'bow', { vis: false }]]);
       s.actor(sol('cao', k, i % 2), E, [[0, x, z, -60, 'idle', { vis: false }], [SW + i * 0.02, x, z, -60, i === 5 ? 'cheer' : 'idle']]);
     });
+  },
+  jushou(s) {
+    // 沮授临河叹气：大军在身后一船船渡河，他背过身来，摇头称病离开
+    s.prop(P.river(), (tau, t, o) => { o.position.z = -5.6; }, 0, -5.6);
+    for (let i = 0; i < 2; i++) s.prop(P.boat(), (tau, t, o) => { const u = ((tau * 0.9 + i * 0.5) % 1); o.position.set(lerp(-6.5, 6.5, u), 0, -5.6 + (i ? 0.9 : -0.8)); o.visible = u > 0.04 && u < 0.96; o.rotation.y = 0; }, 0, -5.6);
+    [[-6.6, -2.4], [-4.6, -2.8], [-2.6, -2.2], [5.2, -2.6], [7.0, -2.2]].forEach(([x, z], i) => s.actor(sol('yuan', i === 2 ? 'flag' : 'pike', i % 2), E, [[0, x - 9, z, 62, 'walk'], [1.0, x + 6, z - 0.4, 62, 'walk']]));
+    s.prop(P.canopy(SIDE.yuan), (tau, t, o) => { o.position.x = lerp(-11, 4, sst(0.0, 1.0, tau)); o.visible = Math.abs(o.position.x) < R - 1; }, -11, -3.4, 0.8);
+    s.actor(makeFigure('jushou'), M, [[0, -1.2, 1.4, 85, 'idle'], [0.28, -1.2, 1.4, 80, 'sigh'], [0.52, -1.2, 1.4, 20, 'sigh'], [0.74, -1.2, 1.4, 30, 'talk'], [0.86, -1.2, 1.4, 60, 'walk'], [1.0, 3.6, 3.0, 70, 'walk']]);
+    s.actor(sol('yuan', 'none', 0), E, [[0, 2.8, 2.4, -40, 'idle'], [0.86, 2.8, 2.4, -60, 'bow']]);
+  },
+  yuantan(s) {
+    // 袁绍对长子袁谭面授：他去烧粮，我去端他的大营；轻骑北去，张郃、高览率重兵南攻
+    s.prop(P.tent(), null, 4.6, -4.0); s.prop(P.mat(), null, 2.6, -0.4, 1.5); s.prop(P.canopy(SIDE.yuan), null, 5.8, -0.6);
+    s.actor(makeFigure('yuanshao'), M, [[0, 2.6, -0.4, -30, 'sit'], [0.12, 2.6, -0.4, -30, 'sitpoint'], [0.5, 2.6, -0.4, -55, 'sitwave'], [0.8, 2.6, -0.4, -30, 'sit']]);
+    s.actor(makeFigure('yuantan'), M, [[0, -1.0, 0.6, 40, 'bow'], [0.18, -1.0, 0.6, 40, 'idle'], [0.42, -1.0, 0.6, 40, 'bow']]);
+    s.actor(makeFigure('zhanghe'), M * 0.9, [[0, -4.6, -2.4, 50, 'idle'], [0.5, -4.6, -2.4, 50, 'bow'], [0.66, -4.6, -2.4, 70, 'walk'], [1.0, -13, 3.0, 110, 'walk']]);
+    s.actor(makeFigure('gaolan'), M * 0.9, [[0, -6.2, 0.4, 50, 'idle'], [0.52, -6.2, 0.4, 50, 'bow'], [0.7, -6.2, 0.4, 80, 'walk'], [1.0, -13.5, 4.6, 110, 'walk']]);
+    [[-7.8, -3.4], [-8.4, 2.6], [-6.8, 4.6]].forEach(([x, z], i) => s.actor(sol('yuan', i ? 'shield' : 'flag', i % 2), E, [[0, x, z, 50, 'idle'], [0.7 + i * 0.03, x, z, 90, 'walk'], [1.0, x - 7, z + 3, 110, 'walk']]));
+    [[7.4, 3.0], [8.6, 1.2]].forEach(([x, z], i) => s.actor(sol('yuan', 'pike', i, 0x6a5a50), E, [[0, x, z, -20, 'idle', { vis: false }], [0.62, x, z, -20, 'idle'], [0.7, x, z, -160, 'run'], [0.95, x + 2, z - 9, -170, 'run']]));
   },
   burn(s) {
     s.prop(P.scrolls(), null, -6.2, 2.0, 1.1);

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { S, load, lerp, clamp, sst, actAt , focusAt, isMajor, placeSide, SIDE } from './data.js';
 import { buildTerrain, T as TER, groundY } from './terrain.js';
-import { C, initCamera, resize, applyCamera, project, pan, zoom, focus, camBeat } from './camera.js';
+import { C, initCamera, resize, applyCamera, project, pan, zoom, focus, camBeat, turn, recordCam } from './camera.js';
 import { buildTroops, updateTroops, TR } from './troops.js';
 import { buildStages, updateStages } from './stage.js';
+import { buildOverlay, updateOverlay } from './overlay.js';
 import { buildUI, updateHUD, layoutLabels, layoutMarks } from './ui.js';
 import { updateAtmos, glowReset, addGlow, glowCommit } from './atmos.js';
 
@@ -27,14 +28,16 @@ function frame(dt, snap) {
     const sd = placeSide(p, t); if (sd !== c.side) { c.side = sd; c.flag.material.color.set(sd ? SIDE[sd] : 0xb9b2a2); }
     const s = c.s = Math.max(c.nat, px / (2.3 * c.scr.ppu));
     if (c.g.visible && K.night > 0.03) addGlow(p.x, c.g.position.y, p.z, s * 2.6, p.minor ? 0.5 : 0.8); // 夜里城中有灯火
-    c.g.scale.setScalar(s); c.g.rotation.x = -clamp((s / c.nat - 1) * 0.5, 0.12, 0.62) * (0.6 + 0.4 * far);
+    c.g.scale.setScalar(s); c.g.rotation.set(-clamp((s / c.nat - 1) * 0.5, 0.12, 0.62) * (0.6 + 0.4 * far), C.cur.h || 0, 0, 'YXZ'); // 城门始终朝向镜头
   }
   A.act = updateTroops(t, snap, stage ? stage.vg.P : null);
+  updateOverlay(t, stage, snap);
   if (stage && K.night > 0.03) addGlow(stage.vg.P.x, stage.g.position.y + 0.1, stage.vg.P.z + 1.5, 10 * stage.g.scale.x, 1.5);
   glowCommit(t);
   renderer.render(scene, C.camera);
   if (snap || (A.frame++ & 1) === 0) layoutLabels(A.act, stage, t, snap);
   updateHUD(t, A.playing, A.speed, C.manual);
+  const fd = document.getElementById('fade'); if (fd) fd.style.opacity = C.fade || 0;
 }
 // 夜里界面换成深底浅字
 function setTheme(night) {
@@ -53,7 +56,7 @@ async function boot() {
   amb = new THREE.AmbientLight(0xffffff, 2.6); sun = new THREE.DirectionalLight(0xffffff, 0.6); scene.add(amb, sun);
   initCamera();
   await buildTerrain(scene, renderer, amb, sun);
-  buildTroops(scene); buildStages(scene);
+  buildTroops(scene); buildStages(scene); buildOverlay(scene);
   const api = {
     seek, toggle: () => { A.playing = !A.playing; if (A.t >= S.TOTAL - 0.05 && A.playing) A.t = 0; }, speed: () => { A.speed = A.speed === 1 ? 2 : A.speed === 2 ? 4 : A.speed === 4 ? 0.5 : 1; },
     auto: () => { C.manual = false; C.follow = null; },
@@ -63,6 +66,7 @@ async function boot() {
   buildUI(api);
   input(api);
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); resize(); layoutMarks(); if (!A.playing) frame(0, true); });
+  { const f = document.createElement('div'); f.id = 'fade'; f.style.cssText = 'position:fixed;inset:0;background:var(--bg,#f3ebd8);opacity:0;pointer-events:none;z-index:5'; document.body.appendChild(f); }
   frame(0, true);
   window.__seek = seek;
   window.__info = { beats: S.beats.map(b => ({ a: b.act.id, i: b.i, t0: b.t0, t1: b.t1, vg: b.vg ? b.vg.id : null, text: b.text })), TOTAL: S.TOTAL, acts: S.acts.map(a => ({ id: a.id, start: a.start })), vg: S.vgs.map(v => `${v.id}@${v.t0.toFixed(0)}-${v.t1.toFixed(0)}[${v.beats.map(b => b.t0.toFixed(0)).join(',')}]`) };
@@ -83,7 +87,7 @@ function input(api) {
   cv.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
-    if (pts.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 5) pan(dx, dy); }
+    if (pts.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 5) { if (e.buttons & 2) turn(dx * 0.005, -dy * 0.003); else pan(dx, dy); } }
     else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; moved = 99; }
   });
   const up = e => {
@@ -95,7 +99,18 @@ function input(api) {
   addEventListener('keydown', e => {
     if (e.code === 'Space') { e.preventDefault(); api.toggle(); }
     else if (e.code === 'ArrowRight') seek(A.t + 5); else if (e.code === 'ArrowLeft') seek(A.t - 5);
+    // 自由镜头：Q/E 左右转，R/F 抬高压低；K 把当前镜头记成这一拍的 cam（定镜）
+    else if (e.code === 'KeyQ') turn(-0.08); else if (e.code === 'KeyE') turn(0.08);
+    else if (e.code === 'KeyR') turn(0, 0.05); else if (e.code === 'KeyF') turn(0, -0.05);
+    else if (e.code === 'KeyK') { const r = recordCam(camBeat(A.t)), txt = JSON.stringify(r); console.log('cam', txt); navigator.clipboard?.writeText(txt).catch(() => { }); toast('已记下镜头：' + r.act + ' 第 ' + (r.beat + 1) + ' 拍（已复制）'); }
+    if (!A.playing) frame(0, false);
   });
+  // 右键拖动：转镜头
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+}
+function toast(msg) {
+  let el = document.getElementById('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.style.cssText = 'position:fixed;left:50%;top:56px;transform:translateX(-50%);background:rgba(40,34,28,.82);color:#f3ebd8;padding:6px 14px;border-radius:6px;font-size:14px;z-index:40;pointer-events:none;transition:opacity .4s'; document.body.appendChild(el); }
+  el.textContent = msg; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => el.style.opacity = 0, 2200);
 }
 function pick(x, y, api) {
   for (const T of A.act) if (T.box && x > T.box.x0 && x < T.box.x1 && y > T.box.y0 && y < T.box.y1) return api.focusToken(T.o);

@@ -4,6 +4,7 @@ import { S, lerp, clamp, sst, hash, SIDE } from './data.js';
 import { B, mk, MAT, OUT_MID, OUT_THIN, makeFigure, makeSoldier, pose, poseHorse, makeHorse, INK, GOLD, WOOD, STEEL, WHITE } from './chibi.js';
 import { groundY } from './terrain.js';
 import { makeFlame, makeBoat } from './troops.js';
+import { C } from './camera.js';
 
 const R = 11, M = 2.6, E = 1.4;
 export const ST = { stages: {}, active: null };
@@ -36,6 +37,7 @@ class Stage {
     v.beats.forEach((b, k) => { if (t >= b.t0) tau = k + clamp((t - b.t0) / b.d, 0, 1); });
     const sc = sst(v.t0, v.t0 + 1.0, t) * (1 - sst(v.t1 - 0.7, v.t1, t));
     this.g.scale.setScalar(Math.max(0.001, sc));
+    this.g.rotation.y = C.cur.h || 0; // 镜头转了，整座戏台跟着转，人物仍朝镜头；背景地图换角度
     for (const p of this.props) p.upd(tau, t, p.obj);
     for (const a of this.actors) {
       const K = a.keys; let i = 0; while (i < K.length - 1 && K[i + 1][0] <= tau) i++;
@@ -57,6 +59,12 @@ class Stage {
         pose(o, p, t, a.ph);
         if (o.unmounted) { o.inner.position.x = 1.25; o.inner.position.z = 0.3; }
       } else pose(o, p, t, a.ph);
+      // 预备—出手—收势：出手前先往后一缩、压低重心，出手后上身往前多送一点再收回
+      if (!o.mount) {
+        const hit = STRIKE.has(k1[4]) && !STRIKE.has(k0[4]) && k1 !== k0, did = STRIKE.has(k0[4]) && K[i - 1] && !STRIKE.has(K[i - 1][4]);
+        if (hit) { const w = sst(0.45, 0.85, u0) * (1 - sst(0.93, 1, u0)); o.upper.rotation.x -= 0.42 * w; o.inner.position.y -= 0.05 * w; o.head.rotation.x -= 0.15 * w; }
+        if (did) { const v = clamp((tau - k0[0]) / 0.12, 0, 1), w = Math.sin(v * Math.PI) * (v < 1 ? 1 : 0); o.upper.rotation.x += 0.3 * w; }
+      }
     }
   }
 }
@@ -130,6 +138,7 @@ const P = {
   arrow() { const b = new B(); b.cyl(INK, 0.03, 0.03, 1.1, 0, 0, 0, [0, 0, 1.57], 4).cone(INK, 0.07, 0.2, 0.6, 0, 0, [0, 0, -1.57]); return new THREE.Mesh(b.geo(), MAT); },
 };
 const sol = (side, kind, v, horse) => makeSoldier(side, kind, v, horse);
+const STRIKE = new Set(['fight', 'strike', 'throw', 'ridefight']);
 const fallZ = (obj, k, dir = -1) => { obj.rotation.z = dir * k * 1.45; };
 const arc = (obj, u, a, b, h) => { obj.position.set(lerp(a[0], b[0], u), lerp(a[1], b[1], u) + Math.sin(u * Math.PI) * h, lerp(a[2], b[2], u)); };
 

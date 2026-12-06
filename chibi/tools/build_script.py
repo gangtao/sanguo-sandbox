@@ -184,11 +184,12 @@ act('epilogue', '鼎足之势', '建安十四年（209）', '十四年', 'harsh'
 
 stages = [
     dict(id='changban', act='changban', b0=5, b1=7, place='changban', cz=-1.6),
-    dict(id='chaisang', act='alliance', b0=1, b1=6, place='chaisang', cz=-1.2),
+    dict(id='chaisang', act='alliance', b0=1, b1=6, place='chaisang', cz=-1.2, cams=[[0, 0, 0, 1, 0], [2.0, 0, 0.5, 0.9, -8], [4.0, 0, 0, 1, 0]]),
     dict(id='fankou', act='meet', b0=1, b1=1, place='w_fankou', cz=-1.5),
     dict(id='huanggai', act='plan', b0=0, b1=1, place='chibi', cz=-1.0),
-    dict(id='fire', act='fire', b0=1, b1=5, place='w_wulin', cz=-2.0),
-    dict(id='huarong', act='huarong', b0=1, b1=2, place='huarong'),
+    # cams：戏台分镜 [τ, dx, dz, 距离倍数, 朝向°]，开场全台，火起时推近、侧过一点
+    dict(id='fire', act='fire', b0=1, b1=5, place='w_wulin', cz=-2.0, cams=[[0, 0, 0, 1, 0], [1.6, 0.8, 0, 0.88, 12], [3.4, 0, 0, 1, -8]]),
+    dict(id='huarong', act='huarong', b0=1, b1=2, place='huarong', cams=[[0, 0, 0, 1, 10], [1.0, 0, 0, 0.92, -6]]),
     dict(id='niujin', act='jiangling', b0=1, b1=2, place='jiangling', cz=-4.4),
     dict(id='zhouyu', act='jiangling', b0=6, b1=7, place='jl_n', cz=-2.4),
 ]
