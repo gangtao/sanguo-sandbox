@@ -26,7 +26,16 @@ export function hAt(x, z) {
   let b = 0; for (const f of BUMPS) b += f(x, z);
   return hBase(x, z) + b;
 }
+// 地形网格建好后，高度按网格三角面插值，和画出来的地面完全一致（士兵不会陷进地里）
+let GRID = null;
+function hMesh(x, z) {
+  const G = GRID, u = Math.max(0, Math.min(G.NX - 1e-6, (x - G.x0) / G.dx)), v = Math.max(0, Math.min(G.NZ - 1e-6, (z - G.z0) / G.dz));
+  const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, R = G.NX + 1, H = G.H;
+  const a = H[j * R + i], b = H[(j + 1) * R + i], c = H[(j + 1) * R + i + 1], d = H[j * R + i + 1];
+  return fu + fv <= 1 ? a + (d - a) * fu + (b - a) * fv : c + (b - c) * (1 - fu) + (d - c) * (1 - fv);
+}
 function hBase(x, z) {
+  if (GRID) return hMesh(x, z);
   const [lon, lat] = unproj(x, z);
   const u = (lon - META.lon[0]) / (META.lon[1] - META.lon[0]) * (META.W - 1), v = (META.lat[1] - lat) / (META.lat[1] - META.lat[0]) * (META.H - 1);
   const i = Math.max(0, Math.min(META.W - 2, Math.floor(u))), j = Math.max(0, Math.min(META.H - 2, Math.floor(v)));
@@ -77,6 +86,7 @@ export async function buildTerrain(scene) {
   const g = new THREE.PlaneGeometry(W, H, NX, NZ); g.rotateX(-Math.PI / 2); g.translate((B.x0 + B.x1) / 2, 0, (B.z0 + B.z1) / 2);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, hAt(p.getX(i), p.getZ(i)));
+  { const Hs = new Float32Array(p.count); for (let i = 0; i < p.count; i++) Hs[i] = p.getY(i); GRID = { x0: B.x0, z0: B.z0, dx: W / NX, dz: H / NZ, NX, NZ, H: Hs }; }
   g.computeVertexNormals();
   const tl = new THREE.TextureLoader();
   const col = await tl.loadAsync('map/color.jpg'); col.colorSpace = THREE.SRGBColorSpace; col.anisotropy = 8;
@@ -129,7 +139,7 @@ export function buildWater(scene, RV) {
 export const LIGHTS = {
   overcast: { hi: 2.2, si: 1.6, hc: '#d8dce0', gc: '#4a4236', sc: '#ece8e0', d: [-.4, 1, .3], sky0: '#9aa0a4', sky1: '#5a6066', fog: '#8a8c88', exp: 1.0, grade: 0 },
   harsh: { hi: 1.5, si: 4.2, hc: '#a8b4c8', gc: '#4a3a2a', sc: '#ffe2b0', d: [-.85, .55, -.25], sky0: '#e8d4b0', sky1: '#8a96a4', fog: '#c8b898', exp: 1.0, grade: 1 },
-  dark: { hi: .5, si: .55, hc: '#5a6a98', gc: '#14100c', sc: '#8898c8', d: [-.5, .8, -.4], sky0: '#141822', sky1: '#05060a', fog: '#10131a', exp: 1.0, grade: 2 },
+  dark: { hi: .85, si: .75, hc: '#5a6a98', gc: '#14100c', sc: '#8898c8', d: [-.5, .8, -.4], sky0: '#141822', sky1: '#05060a', fog: '#10131a', exp: 1.0, grade: 2 },
 };
 export function makeLights(scene) {
   const hemi = new THREE.HemisphereLight('#d8dce0', '#4a4236', 2), sun = new THREE.DirectionalLight('#ece8e0', 2);

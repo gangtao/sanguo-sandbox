@@ -131,6 +131,19 @@ const roadU = { w: { value: 100 }, op: { value: 1 }, lit: { value: 1 } };
     fragmentShader: '#include <logdepthbuf_pars_fragment>\nuniform float op,lit;varying float vS;void main(){\n#include <logdepthbuf_fragment>\nfloat e=abs(vS);gl_FragColor=vec4(mix(vec3(.30,.21,.12),vec3(.14,.09,.05),smoothstep(.55,1.,e))*lit,.8*op);}' });
   const m = new THREE.Mesh(g, mat); m.renderOrder = 3; m.frustumCulled = false; scene.add(m);
 }
+// 粮草囤积地：远景放大的粮囤模型和标牌，按剧情时间出现
+const GRAIN = [
+  { id: 'wuchao', name: '乌巢 袁军粮屯　车万余乘', side: 'yuan', t0: anchor('supply', 22), t1: anchor('wuchao', 60) + 4 },
+  { id: 'gushi', name: '故市 袁军辎重', side: 'yuan', t0: anchor('supply', 0), t1: anchor('collapse', 20) },
+  { id: 'xu', name: '许 曹军屯田粮', side: 'cao', t0: 0, t1: 1e9 },
+  { id: 'ye', name: '邺 袁绍根本', side: 'yuan', t0: 0, t1: 1e9 },
+];
+const grainGeo = M.merge([M.granary().translate(-4, 0, -2), M.granary().translate(4, 0, -2), M.granary().translate(0, 0, 4), M.box(16, .4, 14, 0, .2, 0, '#8a7454')]);
+const GR = [];
+for (const g of GRAIN) {
+  const [x, z] = placeXZ(g.id), m = new THREE.Mesh(grainGeo, cityMat); m.position.set(x, hAt(x, z), z); m.visible = false; scene.add(m);
+  GR.push({ ...g, x, z, m });
+}
 // 浮动色牌（部队、主将、阵线）：DOM 元素，可点
 const labs = document.getElementById('labs'), CH = [];
 function chip(html, cls, pri, o) {
@@ -138,6 +151,8 @@ function chip(html, cls, pri, o) {
   el.style.display = 'block'; const w = el.offsetWidth, h = el.offsetHeight; el.style.display = 'none';
   const c = { el, w, h, pri, ...o, on: false }; el.onclick = e => { e.stopPropagation(); const f = c.focus(); if (f) focusOn(f); }; CH.push(c); return c;
 }
+for (const k in SITES) for (const mk of (SITES[k].marks || [])) chip(mk.name, 'tag ' + mk.side, 95, { mark: mk, focus: () => ({ x: mk.x, z: mk.z, d: 220 }) });
+for (const G of GR) G.c = chip(G.name, 'grain', 75, { grain: G, focus: () => ({ x: G.x, z: G.z, d: 4000 }) });
 for (const k in SITES) for (const [key, name, side, until] of (SITES[k].tags || [])) {
   const army = SITES[k].armies[key];
   chip(name, 'tag ' + side, 100, { army, until, focus: () => ({ get: t => army.center(t), d: 160, follow: true }) });
@@ -167,7 +182,9 @@ function makeToken(id, def) {
   if (id.endsWith('_main')) { const h = M.huiGai(def.side); h.scale.setScalar(.6); h.position.set(W * .3, .18, -Dp / 2 + .2); g.add(h); flags.push(h); }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   g.userData = { flags: [], top, mats, jings: flags }; g.visible = false; scene.add(g);
-  g.userData.chip = chip(def.name, 'tok ' + def.side, id.endsWith('_main') ? 85 : 80, { tok: id, focus: () => ({ get: t => { const s = tokenState(id, t); return s.pos; }, d: 22000, follow: true }) });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.78, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: SIDEC[def.side], transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+  ring.renderOrder = 5; ring.userData.r = Math.max(W, Dp) * .85; scene.add(ring); g.userData.ring = ring;
+  g.userData.chip = chip(def.name + (def.note ? '<i>' + def.note + '</i>' : ''), 'tok ' + def.side, id.endsWith('_main') ? 85 : 80, { tok: id, focus: () => ({ get: t => { const s = tokenState(id, t); return s.pos; }, d: 22000, follow: true }) });
   return g;
 }
 const TOK = {}; for (const id in D.tokens) TOK[id] = makeToken(id, D.tokens[id]);
@@ -241,7 +258,7 @@ for (const k in SITES) for (const f of (SITES[k].fronts || [])) {
 // ---------- 镜头 ----------
 // 宏观镜头（米）；战场镜头由各战场提供
 const MAPSHOT = {
-  all: { ll: [114.2, 35.05], d: 420000, pitch: 1.05, yaw: 0 },
+  all: { ll: [114.15, 34.62], d: 480000, pitch: 1.0, yaw: 0 },
   wide: { ll: [114.15, 35.05], d: 200000, pitch: .9, yaw: -.12 },
   wide_east: { ll: [114.7, 34.95], d: 240000, pitch: .95, yaw: -.15 },
   river: { ll: [114.4, 35.38], d: 95000, pitch: .7, yaw: -.25 },
@@ -289,9 +306,10 @@ function camAt(t) {
   if (dist > big * .8 && big > 5000) d *= 1 + Math.sin(u * Math.PI) * (dist / big) * .9; // 远距离转场先拉高再落下
   const x = lerp(x0, x1, u), z = lerp(z0, z1, u), pitch = lerp(prev.pitch, cur.pitch, u);
   let yaw = lerp(prev.yaw, cur.yaw, u) + Math.sin(t * .04) * .05 * (d > 20000 ? 1 : .4);
-  tgt.set(x, hAt(x, z), z);
+  tgt.set(x, hAt(x, z) + lerp(prev.yo || 0, cur.yo || 0, u), z);
+  cam.near = cl(d * .03, .08, 2); cam.updateProjectionMatrix();
   cam.position.set(x + Math.sin(yaw) * Math.cos(pitch) * d, tgt.y + Math.sin(pitch) * d, z + Math.cos(yaw) * Math.cos(pitch) * d);
-  const gy = hAt(cam.position.x, cam.position.z) + 3; if (cam.position.y < gy) cam.position.y = gy;
+  const gy = hAt(cam.position.x, cam.position.z) + (d < 40 ? .6 : 3); if (cam.position.y < gy) cam.position.y = gy;
   cam.lookAt(tgt);
 }
 // 自由镜头：拖动、滚轮或双指缩放后改为手动，点“回到自动镜头”恢复
@@ -348,33 +366,48 @@ function lightAt(t, focus, dist) {
 // ---------- 界面 ----------
 const $ = s => document.querySelector(s), tl = $('#tl');
 const SHORT = { 序幕: '序', 尾声: '尾' };
-const SEGS = ACTS.map(a => { const d = document.createElement('div'); d.className = 'seg'; d.style.left = (a.start / TOTAL * 100) + '%'; d.style.width = (a.dur / TOTAL * 100) + '%'; const sp = document.createElement('span'); const h = a.title.split(' · ')[0]; sp.textContent = SHORT[h] || h.replace('第', '').replace('幕', ''); d.appendChild(sp); d.title = a.title; tl.appendChild(d); return d; });
-$('#ib').onclick = () => { $('#info').hidden = !$('#info').hidden; };
+const DATES = { prologue: '建安四年', liubei: '四年末', baima_siege: '五年二月', baima_relief: '四月', regroup: '四至七月', standoff: '八月', supply: '九月', wuchao: '十月', epilogue: '五年冬' };
+const SEGS = ACTS.map(a => { const d = document.createElement('div'); d.className = 'seg'; d.style.left = (a.start / TOTAL * 100) + '%'; d.style.width = (a.dur / TOTAL * 100) + '%'; d.title = a.title + '（' + a.date + '）'; tl.appendChild(d); return d; });
+const DTS = ACTS.map(a => { if (!DATES[a.id]) return null; const d = document.createElement('div'); d.className = 'dt'; d.textContent = DATES[a.id]; d.style.left = (a.start / TOTAL * 100) + '%'; tl.appendChild(d); return d; });
+// 核心事件：进度条上的菱形标记，标签分两行避让
+const EVENTS = [['刘备反', 'liubei', 0], ['破刘备', 'liubei', 16], ['围白马', 'baima_siege', 8], ['斩颜良', 'baima_relief', 30], ['斩文丑', 'yanjin', 46], ['关羽归刘', 'regroup', 10], ['连营对峙', 'standoff', 0], ['霹雳车', 'standoff', 30], ['地道长堑', 'standoff', 46], ['烧粮车', 'supply', 0], ['许攸来投', 'wuchao', 0], ['火烧乌巢', 'wuchao', 60], ['张郃降', 'collapse', 12], ['袁军溃', 'collapse', 20]].map(([n, act, bt]) => {
+  const t = anchor(act, bt), f = t / TOTAL * 100;
+  const m = document.createElement('div'); m.className = 'ev'; m.style.left = f + '%'; m.title = n; tl.appendChild(m);
+  const l = document.createElement('div'); l.className = 'el'; l.textContent = n; l.style.left = f + '%'; tl.appendChild(l);
+  return { n, t, m, l };
+});
+function layoutEvents() {
+  const W = tl.clientWidth, rows = [[], []];
+  for (const e of EVENTS) {
+    const x = e.t / TOTAL * W, w = e.l.offsetWidth || e.n.length * 12, r0 = [x - w / 2 - 4, x + w / 2 + 4];
+    let row = -1; for (let i = 0; i < 2; i++) if (!rows[i].some(r => r0[0] < r[1] && r0[1] > r[0])) { row = i; break; }
+    if (row < 0) { e.l.style.display = 'none'; continue; }
+    rows[row].push(r0); e.l.style.display = ''; e.l.style.top = (row ? 0 : 14) + 'px'; e.l.style.setProperty('--h', (row ? 16 : 2) + 'px');
+  }
+}
+layoutEvents(); addEventListener('resize', layoutEvents);
 tl.insertAdjacentHTML('beforeend', '<div class="fill"></div><div class="knob"></div>');
 let lastBeat = null;
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function statusAt(t) { const ai = actAt(t), a = ACTS[ai], p = ACTS[Math.max(0, ai - 1)], u = ease(cl((t - a.start) / (a.dur * .6))); const o = {}; for (const s of ['cao', 'yuan']) { o[s] = {}; for (const k of ['troops', 'grain', 'morale']) o[s][k] = lerp(p.status[s][k], a.status[s][k], u); } return o; }
-const stat = $('#stat');
-stat.innerHTML = `<div class="row h"><span></span><span>兵力</span><span>粮草</span><span>士气</span></div>` + ['cao', 'yuan'].map(s => `<div class="row"><span>${s === 'cao' ? '曹' : '袁'}</span>${['troops', 'grain', 'morale'].map(k => `<div class="bar"><i id="b_${s}_${k}" style="background:${SIDE[s]}"></i></div>`).join('')}</div>`).join('') + `<div class="h" style="margin-top:2px">兵力据史书；粮草士气为推想</div>`;
 let lastAct = null;
 function ui(t) {
   const b = BEATS.findLast(b => b.start <= t) || BEATS[0], a = b.act;
   if (b !== lastBeat) {
     lastBeat = b;
     $('#sub').textContent = b.text;
-    $('#q .qt').textContent = b.quote ? '“' + b.quote + '”' : '史书无此细节';
+    $('#q .qt').textContent = b.quote ? '“' + b.quote + '”' : ''; $('#q').style.display = b.quote ? '' : 'none';
     $('#q .src').textContent = b.quote && b.src ? D.sources[b.src] : '';
-    const lv = $('#q .lv'); lv.textContent = b.level; lv.className = 'lv ' + b.level;
   }
   if (a !== lastAct) {
     lastAct = a; const [h, n] = a.title.split(' · ');
     $('#act .t').textContent = a.title.replace(' · ', '　'); $('#act .d').textContent = a.date;
     $('#title .t').textContent = h + '　' + (n || ''); $('#title .d').textContent = a.date; $('#title .c').textContent = a.cause;
-    SEGS.forEach((d, i) => d.classList.toggle('on', ACTS[i] === a));
+    SEGS.forEach((d, i) => d.classList.toggle('on', ACTS[i] === a)); DTS.forEach((d, i) => d && d.classList.toggle('on', ACTS[i] === a));
   }
   const ta = t - a.start; $('#title').style.opacity = ta < 4.5 ? Math.min(1, ta / .6) * Math.min(1, (4.5 - ta) / .8) : 0;
   $('#cap').style.opacity = ta < 3.6 && b === a.beats[0] && false ? 0 : 1;
-  const st = statusAt(t); for (const s of ['cao', 'yuan']) for (const k of ['troops', 'grain', 'morale']) document.getElementById(`b_${s}_${k}`).style.width = (st[s][k] * 100).toFixed(0) + '%';
+  let cur = null; for (const e of EVENTS) { const p = t >= e.t; if (p !== e.p) { e.p = p; e.m.classList.toggle('past', p); e.l.classList.toggle('past', p); } if (p && t - e.t < 12) cur = e; } for (const e of EVENTS) { const c = e === cur; if (c !== e.c) { e.c = c; e.l.classList.toggle('cur', c); } }
   const f = t / TOTAL * 100; $('#tl .fill').style.width = f + '%'; $('#tl .knob').style.left = f + '%'; $('#time').textContent = `${fmt(t)} / ${fmt(TOTAL)}`;
 }
 
@@ -410,12 +443,13 @@ function frame(t) {
   const macro = sstep(6000, 16000, dist);
   for (const id in TOK) {
     const g = TOK[id], s = tokenState(id, t);
-    g.visible = s.vis && s.alpha > .01 && !!s.pos && macro > .02; if (!g.visible) continue;
+    g.visible = s.vis && s.alpha > .01 && !!s.pos && macro > .02; if (!g.visible) { g.userData.ring.visible = false; continue; }
     const y = hAt(s.pos[0], s.pos[1]); g.position.set(s.pos[0], y, s.pos[1]);
-    const sc = (.35 + .65 * s.alpha) * cam.position.distanceTo(g.position) * .0045; g.scale.setScalar(sc);
+    const sc = (.35 + .65 * s.alpha) * cam.position.distanceTo(g.position) * (id.endsWith('_main') ? .0062 : .005); g.scale.setScalar(sc);
     for (const m of g.userData.mats) m.opacity = macro * s.alpha; for (const j of g.userData.jings) j.visible = macro * s.alpha > .5;
     g.userData.top.material.color.set(SIDE[s.side]);
     g.userData.sc = sc; g.userData.op = macro * s.alpha;
+    { const rg = g.userData.ring, pu = .5 + .5 * Math.sin(t * 2.4 + id.length); rg.visible = true; rg.position.copy(g.position); rg.position.y += 2; rg.scale.setScalar(sc * rg.userData.r * (1 + .12 * pu)); rg.material.color.set(SIDEC[s.side]); rg.material.opacity = macro * s.alpha * (.55 + .35 * pu); }
     for (const fl of g.userData.flags) fl.rotation.y = Math.sin(t * 2 + id.length) * .25;
     if (s.moving) g.rotation.y = Math.atan2(s.moving.to[0] - s.moving.from[0], s.moving.to[1] - s.moving.from[1]) + Math.PI;
   }
@@ -428,7 +462,7 @@ function frame(t) {
 }
 
 // ---------- 每帧：部队色块、阵线、文字避让 ----------
-const UIBOX = ['#act', '#stat', '#cap', '#bot', '#title'].map(q => document.querySelector(q));
+const UIBOX = ['#act', '#cap', '#bot', '#title'].map(q => document.querySelector(q));
 let chSorted = false;
 function overlays(t, dist) {
   const yawC = Math.atan2(cam.position.x - tgt.x, cam.position.z - tgt.z);
@@ -452,12 +486,15 @@ function overlays(t, dist) {
     let op = 0;
     if (c.army) { const a = c.army; if (a.mesh.visible && t < (c.until ?? Infinity) + 3) { const [x, z] = a.center(Math.min(t, c.until ?? Infinity)); v.set(x, hAt(x, z) + 8, z); op = 1 - sstep(2500, 5000, cam.position.distanceTo(v)); } }
     else if (c.tok) { const g = TOK[c.tok]; if (g.visible) { v.copy(g.position); v.y += 5 * g.userData.sc; op = g.userData.op; } }
+    else if (c.mark) { const k = c.mark; if (t >= k.t0 && t < k.t1) { v.set(k.x, k.y, k.z); op = cl((t - k.t0) / .8) * (1 - sstep(4000, 8000, dist)); } }
+    else if (c.grain) { const G = c.grain; if (G.m.visible) { v.copy(G.m.position); v.y += 14 * G.s; op = cl((t - G.t0) / 2) * sstep(4000, 9000, dist); } }
     else { const f = FRONTS.find(f => f.c === c); if (f && f.op > .05) { v.set(f.mid[0], hAt(f.mid[0], f.mid[1]) + 20, f.mid[1]); op = f.op; } }
     let show = op > .05; let r;
     if (show) { const s = scr(v); if (!s) show = false; else { r = [s[0] - c.w / 2, s[1] - c.h - 4, s[0] + c.w / 2, s[1] - 4]; if (r[2] < 0 || r[0] > innerWidth || r[3] < 0 || r[1] > innerHeight || hit(r)) show = false; } }
     if (show) { placed.push([r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3]); c.el.style.transform = `translate(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px)`; c.el.style.opacity = op.toFixed(2); }
     if (show !== c.on) { c.el.style.display = show ? 'block' : 'none'; c.on = show; }
   }
+  for (const G of GR) { const on = t >= G.t0 && t < G.t1, dc = cam.position.distanceTo(G.m.position); G.s = Math.max(1, dc * .0016); G.m.scale.setScalar(G.s); G.m.position.set(G.x + 5 * G.s * 2.2, hAt(G.x, G.z), G.z - 5 * G.s * 1.2); G.m.visible = on && dc * .0016 > 1.2; }
   for (const I of ICONS) { const dc = cam.position.distanceTo(I.g.position), sc = dc * I.k; I.g.visible = sc > I.half * 1.25; I.s = Math.max(sc, I.half); I.g.scale.setScalar(I.s); }
   const cs = Math.cos(yawC), sn = Math.sin(yawC);
   for (const L of GL) {
@@ -487,6 +524,10 @@ window.__seek = t => { now = t; frame(t); };
 window.__focus = () => ({ free, focus: focus && { s: focus.s, now: performance.now(), d: focus.d, d0: focus.d0, t0: focus.t0.toArray(), g: focus.get(now) } });
 window.__list = () => { const r = []; scene.traverse(o => { if ((o.isMesh || o.isPoints) && o.geometry) { o.geometry.computeBoundingSphere(); const bs = o.geometry.boundingSphere; if (bs && bs.radius > 5000 || o.isPoints) r.push([o.type, o.material.type, Math.round(bs.radius), o.geometry.attributes.position.count, o.visible]); } }); return r; };
 window.__hide = n => { scene.traverse(o => { if (o.isPoints) o.visible = !n; }); };
+window.__army = (k, n, t) => SITES[k].armies[n].center(t);
+window.__inst = (k, n) => { const a = SITES[k].armies[n], M4 = new THREE.Matrix4(), p = new THREE.Vector3(); const r = []; for (const i of [0, 100, 300]) { a.mesh.getMatrixAt(i, M4); p.setFromMatrixPosition(M4); r.push([p.x, p.y, p.z, hAt(p.x, p.z)]); } return [a.mesh.visible, a.mesh.count, r, a.mesh.geometry.attributes.position.count]; };
+window.__shots = (a, b) => SHOTS.filter(s => s.t >= a && s.t <= b).map(s => [s.t.toFixed(1), s.site, s.dyn, s.x && Math.round(s.x), s.z && Math.round(s.z), s.d]);
+window.__ray = () => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(0, 0), cam); return rc.intersectObjects(scene.children, true).filter(h => h.object.visible && h.object.parent.visible).slice(0, 4).map(h => [h.object.material.type, h.object.material.color && h.object.material.color.getHexString(), h.object.isInstancedMesh && (() => { const M4 = new THREE.Matrix4(), p = new THREE.Vector3(), r = []; for (let i = 0; i < Math.min(4, h.object.count); i++) { h.object.getMatrixAt(i, M4); p.setFromMatrixPosition(M4); r.push(p.toArray().map(Math.round)); } return [h.object.count, r, h.instanceId]; })(), (h.object.geometry.computeBoundingBox(), [h.object.geometry.boundingBox.min, h.object.geometry.boundingBox.max].map(v => v.toArray().map(Math.round))),h.object.type, h.object.geometry.type, Math.round(h.distance), h.object.position.toArray().map(Math.round), h.object.scale.toArray().map(v => +v.toFixed(1)), h.object.renderOrder]); };
 window.__dbg = () => ({ cam: cam.position.toArray().map(Math.round), tgt: tgt.toArray().map(Math.round), shadow: sun.castShadow, hemi: hemi.intensity, sun: sun.intensity, fog: scene.fog.density });
 window.__info = { TOTAL, acts: ACTS.map(a => ({ id: a.id, start: a.start, dur: a.dur })), shots: SHOTS.map(s => s.t), anchors: { S: anchor('baima_siege', 24), R: anchor('baima_relief', 30) }, beats: BEATS.map(b => b.act.id + ':' + b.t + '@' + b.start.toFixed(1)) };
 document.getElementById('load').remove();

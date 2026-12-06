@@ -5,8 +5,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const C = THREE.Color;
 export const COL = {
   iron: '#34332f', ironL: '#5a5850', lacq: '#1e1a18', skin: '#a07a5c', trou: '#3a3028', shoe: '#221a14',
-  caoT: '#7a2418', yuanT: '#8a6a34', liuT: '#2e5a54', redCap: '#9a2216', wood: '#5a3e26', woodD: '#3a2818',
-  horse: '#4a3626', horse2: '#6a4a30', horse3: '#2a201a', saddle: '#4a2a1a', shieldC: '#5a2a1c', shieldY: '#6a5428',
+  caoT: '#b4281a', yuanT: '#d09a2a', liuT: '#2e5a54', redCap: '#9a2216', wood: '#5a3e26', woodD: '#3a2818',
+  horse: '#4a3626', horse2: '#6a4a30', horse3: '#2a201a', saddle: '#4a2a1a', shieldC: '#8a2014', shieldY: '#a07a24',
   earth: '#9a8466', earthD: '#7e6a50', tile: '#3a3836', plaster: '#c8bca4', thatch: '#8a7a58', canvas: '#a89878', leaf: '#4a5232', leaf2: '#5e6438',
 };
 export const paint = (g, c) => { g = g.index ? g.toNonIndexed() : g; const col = new C(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; };
@@ -23,15 +23,16 @@ function body(tun, helm) {
   const p = [
     box(.13, .78, .15, -.1, .39, 0, COL.trou), box(.13, .78, .15, .1, .39, 0, COL.trou),
     box(.15, .08, .24, -.1, .04, .04, COL.shoe), box(.15, .08, .24, .1, .04, .04, COL.shoe),
-    cyl(.2, .29, .46, 0, .82, 0, tun, 7), // 袍下摆
+    cyl(.21, .31, .56, 0, .78, 0, tun, 7), // 袍下摆（加长，阵营色）
     box(.42, .52, .27, 0, 1.24, 0, COL.iron), // 札甲身甲
     box(.44, .06, .29, 0, 1.08, 0, COL.ironL), box(.44, .05, .29, 0, 1.3, 0, COL.ironL), // 甲片横排的亮线
-    box(.14, .2, .26, -.29, 1.4, 0, COL.iron), box(.14, .2, .26, .29, 1.4, 0, COL.iron), // 披膊
+    box(.15, .22, .28, -.29, 1.4, 0, tun), box(.15, .22, .28, .29, 1.4, 0, tun), // 披膊（阵营色）
+    box(.3, .08, .3, 0, 1.5, 0, tun), // 领巾
     box(.1, .44, .12, -.3, 1.12, .04, tun), box(.1, .44, .12, .3, 1.12, .04, tun), // 袖
     cyl(.07, .08, .1, 0, 1.53, 0, COL.skin), sph(.115, 0, 1.64, .01, COL.skin),
   ];
-  if (helm) p.push(sph(.135, 0, 1.69, 0, COL.iron, 7, 4).scale(1, .85, 1), box(.26, .14, .05, 0, 1.6, -.11, COL.iron)); // 兜鍪和顿项
-  else p.push(box(.25, .1, .25, 0, 1.73, 0, COL.redCap), box(.12, .1, .12, 0, 1.8, -.03, COL.redCap)); // 赤帻
+  if (helm) p.push(sph(.135, 0, 1.69, 0, COL.iron, 7, 4).scale(1, .85, 1), box(.26, .14, .05, 0, 1.6, -.11, COL.iron), cone(.06, .3, 0, 1.92, 0, tun, 5)); // 兜鍪、顿项、缨
+  else p.push(box(.25, .1, .25, 0, 1.73, 0, tun), box(.12, .1, .12, 0, 1.8, -.03, tun)); // 帻（阵营色）
   return p;
 }
 export function infantry(kind, side) {
@@ -63,8 +64,9 @@ export function rider(side, kind = 'mao', horseC = COL.horse) {
     // 骑者
     box(.13, .5, .15, -.3, 1.38, .08, COL.trou), box(.13, .5, .15, .3, 1.38, .08, COL.trou),
     cyl(.2, .26, .32, 0, 1.78, 0, tun, 7), box(.4, .48, .26, 0, 2.12, 0, COL.iron), box(.42, .05, .28, 0, 1.98, 0, COL.ironL),
-    box(.13, .18, .24, -.27, 2.28, 0, COL.iron), box(.13, .18, .24, .27, 2.28, 0, COL.iron),
-    sph(.11, 0, 2.52, .02, COL.skin), sph(.13, 0, 2.57, 0, COL.iron, 7, 4).scale(1, .85, 1),
+    box(.14, .2, .26, -.27, 2.28, 0, tun), box(.14, .2, .26, .27, 2.28, 0, tun), box(.3, .08, .3, 0, 2.38, 0, tun),
+    sph(.11, 0, 2.52, .02, COL.skin), sph(.13, 0, 2.57, 0, COL.iron, 7, 4).scale(1, .85, 1), cone(.06, .3, 0, 2.8, 0, tun, 5),
+    box(.62, .3, .9, 0, 1.38, 0, tun), // 马衣（阵营色）
   ];
   if (kind === 'mao') p.push(cyl(.022, .022, 3.8, .3, 2.3, .3, COL.wood, 4).rotateX(0).applyMatrix4(new THREE.Matrix4().makeRotationX(-1.15).setPosition(0, 1.2, -.6)), cone(.035, .35, .3, 4.2, .3, COL.ironL, 4).applyMatrix4(new THREE.Matrix4().makeRotationX(-1.15).setPosition(0, 1.2, -.6)));
   return merge(p);
@@ -238,3 +240,22 @@ export function carrier(side) { return merge([infantry('dao', side), paint(new T
 // 土山：夯土堆成的高台，可在上面立橹射营中
 export function mound(r = 32, h = 18) { const g = new THREE.CylinderGeometry(r * .45, r, h, 14, 3); const p = g.attributes.position; let s = 4; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > -h / 2 + .1 && y < h / 2 - .1) { s = s * 16807 % 2147483647; p.setX(i, p.getX(i) * (.92 + .16 * s / 2147483647)); p.setZ(i, p.getZ(i) * (.92 + .16 * ((s * 7) % 2147483647) / 2147483647)); } } g.translate(0, h / 2, 0); return paint(g, '#8e7656'); }
 export const stoneGeo = () => new THREE.IcosahedronGeometry(.45, 0);
+// 文士/主公便服：长袍、宽袖、进贤冠（画面推想）
+export function official(c = '#3a2a22', trim = '#6a1e16') { return merge([cyl(.2, .36, 1.0, 0, .5, 0, c, 8), box(.44, .06, .3, 0, 1.0, 0, trim), box(.42, .45, .26, 0, 1.24, 0, c), box(.13, .5, .16, -.28, 1.18, .04, c), box(.13, .5, .16, .28, 1.18, .04, c), box(.16, .1, .3, 0, 1.44, .02, trim), sph(.11, 0, 1.6, 0, COL.skin), box(.22, .1, .2, 0, 1.73, 0, '#1a1612'), box(.05, .16, .2, 0, 1.83, -.02, '#1a1612')]); }
+// 跪坐（汉人席地跪坐）
+export function seated(c = '#3a2a22', trim = '#6a1e16', o = {}) { // 跽坐：宽袍、大袖、冠、须
+  const hat = o.hat || '#141210', hair = '#1a1612', g = [
+    box(1.0, .05, 1.1, 0, .025, 0, o.mat || '#6a5a3a'), // 坐席
+    cyl(.34, .46, .34, 0, .2, -.05, c, 10), // 跪坐下摆
+    box(.5, .16, .5, 0, .2, .2, c), // 膝
+    cyl(.17, .25, .52, 0, .62, -.05, c, 9), // 上身
+    box(.07, .5, .03, -.06, .66, .12, trim), box(.07, .5, .03, .06, .66, .12, trim), // 交领
+    box(.42, .06, .3, 0, .46, -.02, trim), // 腰带
+    sph(.13, 0, 1.0, -.03, COL.skin, 8, 6), // 头
+    box(.1, .16, .06, 0, .88, .08, o.beard || hair), // 须
+    box(.26, .08, .26, 0, 1.1, -.04, hair), // 髻
+    box(.2, .2, .26, 0, 1.2, -.04, hat), box(.22, .04, .3, 0, 1.12, -.04, hat)]; // 冠
+  for (const sx of [-1, 1]) g.push(cyl(.08, .19, .46, 0, 0, 0, c, 7).rotateX(1.0).translate(sx * .25, .58, .14), sph(.05, sx * .2, .36, .38, COL.skin));
+  return merge(g.filter(Boolean)); }
+// 坐着烤火的士卒
+export function sitter(side) { const c = side === 'cao' ? '#6a2a20' : '#6a5a38'; return merge([box(.34, .2, .5, 0, .1, .1, '#4a3e30'), box(.4, .5, .26, 0, .45, 0, c), box(.36, .4, .24, 0, .45, 0, '#5a5048'), sph(.11, 0, .82, .02, COL.skin), box(.24, .1, .24, 0, .93, 0, '#3a2a20'), box(.1, .1, .36, -.2, .5, .2, c), box(.1, .1, .36, .2, .5, .2, c)]); }

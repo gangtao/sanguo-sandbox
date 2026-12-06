@@ -51,6 +51,10 @@ export class Army {
     const m = this.mesh, st = this.state(t);
     const vis = st !== 'gone' && !(this.hideBefore && t < this.kf[0].t) && !(this.hideAfter && t > this.hideAfter);
     m.visible = vis; if (!vis) return;
+    // 静止持阵且无伤亡变化时，不必每帧重算
+    const sg = this.seg(t), still = (sg.a === sg.b || sg.u >= 1 || t < sg.a.t) && st === 'hold' && t < this.routT() && !(this.cas && this.cas.length);
+    const key = still ? sg.k + (t < sg.a.t ? 'p' : 'q') : null;
+    if (key && key === this._key) return; this._key = key;
     for (let i = 0; i < this.n; i++) {
       const U = this.u[i];
       if (t >= U.die) {
