@@ -120,9 +120,8 @@ export function layoutLabels(act, stage, t, snap) {
     if (L.hot !== hot) { L.hot = hot; L.e.classList.toggle('slim', !hot); L.w = 0; }
     const foeAt = pl && pl.side && (pl.side === 'cao') !== (st.side === 'cao');
     const note = st.note === undefined ? '兵数史书未载' : st.note;
-    // 标签只写主将和兵力（出处放在悬停提示里），驻地、去向由地图本身表达
-    const txt = note ? note.replace(/（.*?）/g, '') : '';
-    if (txt !== L.txt || L.side !== st.side) { L.txt = txt; L.side = st.side; L.e.lastChild.textContent = txt; L.e.lastChild.style.display = txt ? '' : 'none'; L.e.title = T.o.name + (note ? '　' + note : ''); L.e.style.setProperty('--c', SIDECSS[st.side]); L.w = 0; }
+    const txt = '';  // 用户 12-06：标签不写兵数，只写主将名；兵力和出处放在悬停提示里
+    if (txt !== L.txt || note !== L.note || L.side !== st.side) { L.txt = txt; L.note = note; L.side = st.side; L.e.lastChild.textContent = txt; L.e.lastChild.style.display = txt ? '' : 'none'; L.e.title = T.o.name + (note ? '　' + note : ''); L.e.style.setProperty('--c', SIDECSS[st.side]); L.w = 0; }
     if (!L.w) measure(L);
     const b = T.box, cx = T.scr.x, w = L.w, h = L.h, yb = Math.max(T.ringY, b.y1) + 2, cy = (b.y0 + b.y1) / 2;
     const cand = [[cx - w / 2, yb], [cx - w * 0.2, yb], [cx - w * 0.8, yb], [b.x1 + 4, b.y1 - h], [b.x0 - 4 - w, b.y1 - h], [cx - w / 2, yb + h + 3], [b.x1 + 4, cy - h / 2], [b.x0 - 4 - w, cy - h / 2], [cx, yb + h + 3], [cx - w, yb + h + 3], [cx - w / 2, yb + 2 * h + 6], [cx - w / 2, b.y0 - h - 2], [b.x1 + 4, b.y0], [b.x0 - 4 - w, b.y0], [b.x1 + 10, yb + h], [b.x0 - 10 - w, yb + h], [cx - w / 2, yb + 3 * h + 9]];
