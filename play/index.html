@@ -6,8 +6,8 @@
 @font-face{font-family:WK;src:url(wk.woff2) format('woff2')}
 :root{--ink:#f2e8d2;--dim:#b8aa8c;--bg:#120e0a;--cao:#c2402f;--yuan:#d0a644;--liu:#4f8a80;--panel:rgba(16,12,8,.66);--line:rgba(242,232,210,.16)}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:WK,serif}
-canvas{display:block;width:100%;height:calc(100% - var(--band,190px));touch-action:none}
-#band{position:absolute;left:0;right:0;bottom:0;height:var(--band,190px);background:#17110c;border-top:1px solid rgba(214,170,64,.35);box-shadow:0 -6px 18px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#band{position:absolute;left:0;right:0;bottom:0;height:var(--band,150px);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.42) 45%,rgba(0,0,0,.62));pointer-events:none}
 #ui{position:fixed;inset:0;pointer-events:none}
 #act{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:14px;display:flex;align-items:baseline;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:18px;max-width:calc(100% - 32px)}
 #act .d{font-size:14px;color:var(--dim);white-space:nowrap}
@@ -21,8 +21,8 @@ canvas{display:block;width:100%;height:calc(100% - var(--band,190px));touch-acti
 #title .d{font-size:17px;color:var(--dim);margin-top:8px}
 #title .c{font-size:18px;margin-top:14px;line-height:1.6}
 #cap{position:absolute;left:50%;bottom:68px;transform:translateX(-50%);width:min(1200px,calc(100% - 32px));border-radius:12px;padding:12px 20px 4px;text-align:center}
-#sub{font-size:22px;line-height:1.5;text-shadow:0 1px 4px #000}
-#q{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:15px;color:var(--dim);line-height:1.55;display:flex;gap:10px;justify-content:center;align-items:baseline;flex-wrap:wrap}
+#sub{font-size:22px;line-height:1.5;text-shadow:0 1px 3px #000,0 0 10px #000,0 0 2px #000}
+#q{margin-top:4px;padding-top:0;font-size:14px;text-shadow:0 1px 3px #000,0 0 8px #000;color:var(--dim);line-height:1.55;display:flex;gap:10px;justify-content:center;align-items:baseline;flex-wrap:wrap}
 #q .qt{color:#e0d3b6}
 .lv{font-size:12px;padding:1px 7px;border-radius:3px;white-space:nowrap;color:#f2e8d2}
 .lv.史书{background:#2f5a3a}.lv.推测{background:#7a5a1e}.lv.推想{background:#555}

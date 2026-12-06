@@ -30,9 +30,11 @@ const anchor = (act, t) => { const b = BEATS.find(b => b.act.id === act && b.t =
 // ================= 场景 =================
 const ren = W.makeRenderer(document.getElementById('c'), Q.get('shot'));
 const scene = new THREE.Scene();
-const VH = () => ren.domElement.clientHeight || innerHeight; // 画面区高度（下方字幕带不压地图）
+const VH = () => innerHeight;
 const cam = new THREE.PerspectiveCamera(34, innerWidth / VH(), 2, 3e6);
-function fitView() { ren.setSize(innerWidth, VH(), false); cam.aspect = innerWidth / VH(); cam.updateProjectionMatrix(); }
+// 全屏地图；镜头的取景中心上移到字幕上方，要看的东西不被字幕挡住
+let BAND = 150;
+function fitView() { ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / (innerHeight + BAND); cam.setViewOffset(innerWidth, innerHeight + BAND, 0, BAND, innerWidth, innerHeight); cam.updateProjectionMatrix(); }
 addEventListener('resize', () => { fitBand(); fitView(); });
 // 字幕带高度：按全片最长的一条字幕定，整片不变，地图始终在字幕上方
 function fitBand() {
@@ -40,8 +42,8 @@ function fitBand() {
   const o = [sub.textContent, qt.textContent, src.textContent, q.style.display]; let mx = 0;
   for (const b of BEATS) { sub.textContent = b.text; qt.textContent = b.quote ? '“' + b.quote + '”' : ''; src.textContent = b.quote && b.src ? D.sources[b.src] : ''; q.style.display = b.quote ? '' : 'none'; mx = Math.max(mx, cap.offsetHeight); }
   [sub.textContent, qt.textContent, src.textContent, q.style.display] = o;
-  const bot = document.getElementById('bot').offsetHeight, band = Math.min(Math.round(mx + bot + 6), Math.round(innerHeight * .42));
-  document.documentElement.style.setProperty('--band', band + 'px');
+  const bot = document.getElementById('bot').offsetHeight; BAND = Math.min(Math.round(mx + bot + 6), Math.round(innerHeight * .42));
+  document.documentElement.style.setProperty('--band', BAND + 'px');
 }
 fitBand(); fitView();
 await W.buildTerrain(scene); W.buildWater(scene, RV);
@@ -478,7 +480,7 @@ function frame(t) {
 }
 
 // ---------- 每帧：部队色块、阵线、文字避让 ----------
-const UIBOX = ['#act', '#title'].map(q => document.querySelector(q));
+const UIBOX = ['#act', '#title', '#cap', '#bot'].map(q => document.querySelector(q));
 let chSorted = false;
 function overlays(t, dist) {
   const yawC = Math.atan2(cam.position.x - tgt.x, cam.position.z - tgt.z);
