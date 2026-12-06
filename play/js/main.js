@@ -88,7 +88,7 @@ const PLANE = new THREE.PlaneGeometry(1, 1);
 const GL = []; // 地面字
 function groundLabel(txt, x, z, o) {
   const { t, aspect, off } = groundTex(txt, o);
-  const m = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+  const m = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: true, depthWrite: false, fog: false, toneMapped: false }));
   m.rotation.x = -Math.PI / 2; m.renderOrder = 8;
   const g = new THREE.Group(); g.add(m); g.position.set(x, hAt(x, z) + 20, z); scene.add(g);
   const L = { g, m, aspect, off, x, z, k: o.k, pri: o.pri, minD: o.minD ?? 0, maxD: o.maxD ?? 1e9, focus: o.focus, rect: null, op: 1, icon: o.icon || null, name: txt };
@@ -520,9 +520,13 @@ function overlays(t, dist) {
     L.rect = null;
     const op = sstep(L.minD * .7, L.minD, dist) * (1 - sstep(L.maxD, L.maxD * 1.3, dist));
     if (op < .03) { L.g.visible = false; continue; }
-    const dL = cam.position.distanceTo(L.g.position), hW = dL * L.k, wW = hW * L.aspect, ox = L.off * hW, oz = L.icon && L.icon.g.visible ? L.icon.s * 1.15 + hW * .5 : 0;
+    const dL = cam.position.distanceTo(L.g.position), hW = dL * L.k, wW = hW * L.aspect, ox = L.off * hW; let oz = L.icon && L.icon.g.visible ? L.icon.s * 1.15 + hW * .5 : 0;
+    for (const id in TOK) { const g = TOK[id]; if (!g.visible || g.userData.op < .3) continue; const R = g.userData.ring.userData.r * g.userData.sc, dx = g.position.x - L.x, dz = g.position.z - L.z; // 部队驻在地名上时，字挪到部队下方
+      if (Math.abs(dx) < R * 1.2 + wW / 2 && Math.abs(dz) < R * 1.4 + hW) oz = Math.max(oz, dz + R * 1.25 + hW * .5); }
     L.g.rotation.y = yawC; L.m.scale.set(wW, hW, 1); L.m.position.x = ox; L.m.position.z = oz;
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true, hy = hAt(L.x, L.z);
+    for (const [lx, lz] of [[ox - wW / 2, oz - hW / 2], [ox + wW / 2, oz - hW / 2], [ox - wW / 2, oz + hW / 2], [ox + wW / 2, oz + hW / 2], [ox, oz]]) hy = Math.max(hy, hAt(L.x + lx * cs + lz * sn, L.z - lx * sn + lz * cs));
+    L.g.position.y = hy + 20 + hW * .03; // 贴地字浮在地形之上；部队、城池模型挡在字前面（字不压部队和城）
     for (const [lx, lz] of [[ox - wW / 2, oz - hW / 2], [ox + wW / 2, oz - hW / 2], [ox - wW / 2, oz + hW / 2], [ox + wW / 2, oz + hW / 2]]) {
       v.set(L.g.position.x + lx * cs + lz * sn, L.g.position.y, L.g.position.z - lx * sn + lz * cs); const s = scr(v); if (!s) { ok = false; break; }
       x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]);

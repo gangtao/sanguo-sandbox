@@ -530,6 +530,7 @@
       {
        "id": "yuan_west",
        "to": "yanjin",
+       "stop": 0.8,
        "bank": "north"
       }
      ],
@@ -1317,9 +1318,10 @@
    "size": 5
   },
   "yuan_west": {
-   "name": "袁军分兵",
+   "name": "袁绍分兵西应延津",
    "side": "yuan",
-   "size": 3
+   "size": 3,
+   "note": "主力分出一部　史书未载将领兵数"
   },
   "yanliang": {
    "name": "颜良 郭图 淳于琼",
