@@ -305,7 +305,7 @@ export function yanjin(scene, P, A) {
   const grooms = new Army(scene, { geo: G('dao' + 'cao', () => M.infantry('dao', 'cao')), mat, cols: 30, rows: 4, sp: 5, loose: 1.4, kf: [{ t: T18 - 40, x: ox - 40, z: oz + 60, yaw: 0, st: 'hold', spread: 1.6 }], hideAfter: T38 + 1.5 });
   horses.update = (orig => function (t) { orig.call(this, t); })(horses.update);
   // 上马后的六百骑：从坡下冲向北面散开的袁军骑兵
-  const cav = new Army(scene, { geo: G('ridcao', () => M.rider('cao')), mat, cols: 30, rows: 10, sp: 2.6, rider: true, loose: .7, hideBefore: true, kf: [{ t: T38 + 1.5, x: ox - 40, z: oz + 20, yaw: PI, st: 'hold' }, { t: T46, x: ox - 40, z: oz + 10, yaw: PI, st: 'charge' }, { t: T46 + 6, x: ox + 60, z: oz - 420, yaw: PI, st: 'melee' }, { t: T46 + 12, x: ox + 80, z: oz - 470, yaw: PI, st: 'charge' }, { t: T54 + 10, x: ox + 200, z: oz - 1300, yaw: PI, st: 'hold' }], cas: [{ t0: T46 + 6, t1: T46 + 12, frac: .05 }] });
+  const cav = new Army(scene, { geo: G('ridcao', () => M.rider('cao')), mat, cols: 30, rows: 10, sp: 2.6, rider: true, loose: .7, hideBefore: true, kf: [{ t: T38 + 1.5, x: ox - 40, z: oz + 20, yaw: PI, st: 'hold' }, { t: T46, x: ox - 40, z: oz + 10, yaw: PI, st: 'charge' }, { t: T46 + 6, x: ox + 450, z: oz - 120, yaw: PI / 2, st: 'melee', spread: 1.3 }, { t: T46 + 12, x: ox + 460, z: oz - 330, yaw: PI, st: 'charge' }, { t: T54 + 10, x: ox + 200, z: oz - 1300, yaw: PI, st: 'hold' }], cas: [{ t0: T46 + 6, t1: T46 + 12, frac: .05 }] });
   const cao = new Army(scene, { geo: G('cmdC', () => M.commander('cao')), mat, cols: 1, rows: 1, rider: true, kf: [{ t: T18 - 40, x: ox + 10, z: oz + 160, yaw: PI, st: 'hold' }] });
   followGroup(scene, cao, M.huiGai('cao'), [6, -4]);
   // 白马辎重和百姓：沿大路从东而来，摆在路上作饵
@@ -323,7 +323,7 @@ export function yanjin(scene, P, A) {
   ];
   // 步兵不可胜数：远处大片步卒
   Y.push(new Army(scene, { geo: G('jiyuan', () => M.infantry('ji', 'yuan')), mat, cols: 80, rows: 12, sp: 1.8, hideBefore: true, kf: [{ t: T18 + 2, x: ox + 200, z: oz - 2900, yaw: 0, st: 'march' }, { t: T46 + 10, x: ox + 200, z: oz - 1500, yaw: 0, st: 'hold' }, { t: T54, x: ox + 200, z: oz - 1500, yaw: 0, st: 'rout', dir: PI }] }));
-  const chou = new Army(scene, { geo: G('cmdY', () => M.commander('yuan')), mat, cols: 1, rows: 1, rider: true, hideBefore: true, kf: [{ t: T18 - 4, x: ox + 640, z: oz - 2900, yaw: 0, st: 'march' }, { t: T28, x: ox + 500, z: oz - 650, yaw: 0, st: 'hold' }, { t: T46 + 5, x: ox + 480, z: oz - 600, yaw: 0, st: 'hold' }], cas: [{ t0: T46 + 8, t1: T46 + 8, frac: 1 }] });
+  const chou = new Army(scene, { geo: G('cmdY', () => M.commander('yuan')), mat, cols: 1, rows: 1, rider: true, hideBefore: true, kf: [{ t: T18 - 4, x: ox + 640, z: oz - 2900, yaw: 0, st: 'march' }, { t: T28, x: ox + 500, z: oz - 650, yaw: 0, st: 'hold' }, { t: T38, x: ox + 500, z: oz - 650, yaw: 0, st: 'march' }, { t: T38 + 6, x: ox + 480, z: oz - 125, yaw: PI / 2, st: 'hold' }, { t: T46 + 5, x: ox + 480, z: oz - 125, yaw: PI, st: 'melee' }], cas: [{ t0: T46 + 8, t1: T46 + 8, frac: 1 }] });
   followGroup(scene, chou, M.huiGai('yuan'), [6, -4], T46 + 8.2);
   const lb = new Army(scene, { geo: G('cmdL', () => M.commander('liu')), mat, cols: 1, rows: 1, rider: true, hideBefore: true, kf: [{ t: T18 - 4, x: ox - 420, z: oz - 3000, yaw: 0, st: 'march' }, { t: T28 + 4, x: ox - 400, z: oz - 680, yaw: 0, st: 'hold' }, { t: T46 + 8, x: ox - 400, z: oz - 680, yaw: 0, st: 'rout', dir: PI }] });
   const dust = []; for (let i = 0; i < 50; i++) { const u = i / 50, x = ox + (R() - .3) * 1200, z = oz - 2900 + 2300 * u; dust.push([x, hAt(x, z) + 1, z, T18 - 4 + 14 * u]); }
@@ -337,7 +337,7 @@ export function yanjin(scene, P, A) {
     { t: T38, x: ox + 350, z: oz - 120, d: 260, pitch: .3, yaw: 1.2 },
     { t: T38 + 6, x: ox - 40, z: oz + 20, d: 140, pitch: .22, yaw: -2.6 },
     { t: T46, dyn: 'cav', d: 150, pitch: .18, yaw: .4 },
-    { t: T46 + 6.5, x: ox + 480, z: oz - 600, d: 60, pitch: .2, yaw: 2.4 },
+    { t: T46 + 6.5, x: ox + 480, z: oz - 125, d: 130, pitch: .3, yaw: 2.0 },
     { t: T54, x: ox + 100, z: oz - 500, d: 1500, pitch: .42, yaw: .5 },
   ];
   groundDetail(scene, ox, oz, 1600, (x, z) => Math.abs(z - 170) < 90 && Math.abs(x) < 150 || Math.abs(z + 60) < 12, { dens: .006, groves: 12 });

@@ -34,7 +34,7 @@ const VH = () => innerHeight;
 const cam = new THREE.PerspectiveCamera(34, innerWidth / VH(), 2, 3e6);
 // 全屏地图；镜头的取景中心上移到字幕上方，要看的东西不被字幕挡住
 let BAND = 150;
-function fitView() { ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / (innerHeight + BAND); cam.setViewOffset(innerWidth, innerHeight + BAND, 0, BAND, innerWidth, innerHeight); cam.updateProjectionMatrix(); }
+function fitView() { ren.setSize(innerWidth, innerHeight, false); cam.fov = 2 * Math.atan(Math.tan(17 * Math.PI / 180) * (innerHeight + BAND) / innerHeight) * 180 / Math.PI; cam.aspect = innerWidth / (innerHeight + BAND); cam.setViewOffset(innerWidth, innerHeight + BAND, 0, BAND, innerWidth, innerHeight); cam.updateProjectionMatrix(); }
 addEventListener('resize', () => { fitBand(); fitView(); });
 // 字幕带高度：按全片最长的一条字幕定，整片不变，地图始终在字幕上方
 function fitBand() {
@@ -204,6 +204,7 @@ function makeToken(id, def) {
   g.userData.chip = chip(def.name + (def.note ? '<i>' + def.note + '</i>' : ''), 'tok ' + def.side, id.endsWith('_main') ? 85 : 80, { tok: id, focus: () => ({ get: t => { const s = tokenState(id, t); return s.pos; }, d: 22000, follow: true }) });
   return g;
 }
+const PXZ = {}; for (const k in P) if (P[k] && P[k].lon) PXZ[k] = placeXZ(k);
 const TOK = {}; for (const id in D.tokens) TOK[id] = makeToken(id, D.tokens[id]);
 const EV = {}; for (const id in D.tokens) EV[id] = [];
 for (const b of BEATS) for (const m of (b.moves || [])) { const t0 = b.start + (m.delay || 0), dur = m.fast ? 4 : m.slow ? 9 : 6; EV[m.id].push({ ...m, t0, t1: t0 + (m.to ? dur : 1), actEnd: b.act.start + b.act.dur }); }
@@ -275,7 +276,7 @@ for (const k in SITES) for (const f of (SITES[k].fronts || [])) {
 // ---------- 镜头 ----------
 // 宏观镜头（米）；战场镜头由各战场提供
 const MAPSHOT = {
-  all: { ll: [114.15, 34.62], d: 480000, pitch: 1.0, yaw: 0 },
+  all: { ll: [114.12, 35.1], d: 640000, pitch: 1.05, yaw: 0 },
   wide: { ll: [114.15, 35.05], d: 200000, pitch: .9, yaw: -.12 },
   wide_east: { ll: [114.7, 34.95], d: 240000, pitch: .95, yaw: -.15 },
   river: { ll: [114.4, 35.38], d: 95000, pitch: .7, yaw: -.25 },
@@ -503,7 +504,9 @@ function overlays(t, dist) {
   for (const c of CH) {
     let op = 0;
     if (c.army) { const a = c.army; if (a.mesh.visible && t < (c.until ?? Infinity) + 3) { const [x, z] = a.center(Math.min(t, c.until ?? Infinity)); v.set(x, hAt(x, z) + 8, z); op = 1 - sstep(2500, 5000, cam.position.distanceTo(v)); } }
-    else if (c.tok) { const g = TOK[c.tok]; if (g.visible) { v.copy(g.position); v.y += 5 * g.userData.sc; op = g.userData.op; } }
+    else if (c.tok) { const g = TOK[c.tok]; if (g.visible) { v.copy(g.position); v.y += 5 * g.userData.sc; op = g.userData.op;
+      const st = tokenState(c.tok, t); let at = ''; if (!st.moving) { let bd = 4000; for (const k in PXZ) { const d = Math.hypot(PXZ[k][0] - g.position.x, PXZ[k][1] - g.position.z); if (d < bd) { bd = d; at = P[k].name; } } } // 驻在城邑时，色牌上写“驻某地”
+      if (at !== c.at) { c.at = at; const def = D.tokens[c.tok]; c.el.innerHTML = def.name + (at ? '<b>驻' + at + '</b>' : '') + (def.note ? '<i>' + def.note + '</i>' : ''); const dd = c.el.style.display; c.el.style.display = 'block'; c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; c.el.style.display = dd; } } }
     else if (c.mark) { const k = c.mark; if (t >= k.t0 && t < k.t1) { v.set(k.x, k.y, k.z); op = cl((t - k.t0) / .8) * (1 - sstep(4000, 8000, dist)); } }
     else if (c.edge) { const E = c.edge; if (t >= E.t0) { v.set(E.x, hAt(E.x, E.z) + 50, E.z); op = cl((t - E.t0) / 1.5) * sstep(25000, 50000, dist); } }
     else if (c.grain) { const G = c.grain; if (G.m.visible) { v.copy(G.m.position); v.y += 14 * G.s; op = cl((t - G.t0) / 2) * sstep(4000, 9000, dist); } }
@@ -522,7 +525,7 @@ function overlays(t, dist) {
     if (op < .03) { L.g.visible = false; continue; }
     const dL = cam.position.distanceTo(L.g.position), hW = dL * L.k, wW = hW * L.aspect, ox = L.off * hW; let oz = L.icon && L.icon.g.visible ? L.icon.s * 1.15 + hW * .5 : 0;
     for (const id in TOK) { const g = TOK[id]; if (!g.visible || g.userData.op < .3) continue; const R = g.userData.ring.userData.r * g.userData.sc, dx = g.position.x - L.x, dz = g.position.z - L.z; // 部队驻在地名上时，字挪到部队下方
-      if (Math.abs(dx) < R * 1.2 + wW / 2 && Math.abs(dz) < R * 1.4 + hW) oz = Math.max(oz, dz + R * 1.25 + hW * .5); }
+      if (Math.abs(dx) < R * 1.2 + wW / 2 && Math.abs(dz) < R * 1.4 + hW) oz = Math.max(oz, dz + R * .62 + hW * .5); }
     L.g.rotation.y = yawC; L.m.scale.set(wW, hW, 1); L.m.position.x = ox; L.m.position.z = oz;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true, hy = hAt(L.x, L.z);
     for (const [lx, lz] of [[ox - wW / 2, oz - hW / 2], [ox + wW / 2, oz - hW / 2], [ox - wW / 2, oz + hW / 2], [ox + wW / 2, oz + hW / 2], [ox, oz]]) hy = Math.max(hy, hAt(L.x + lx * cs + lz * sn, L.z - lx * sn + lz * cs));
