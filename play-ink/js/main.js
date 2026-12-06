@@ -186,8 +186,8 @@ const tokMat = M.vcMat({ transparent: true });
 function makeToken(id, def) {
   const U = QB.makeUnit(id, def), g = new THREE.Group(); g.add(U.g); g.rotation.order = 'YXZ'; g.visible = false; scene.add(g); // 外层朝镜头并后仰，俯视时也能看到 Q 版人物的脸
   g.userData = { flags: [], mats: [], jings: [], U };
-  const ring = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: SIDEC[def.side], transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
-  ring.renderOrder = 5; ring.userData.r = 3.2; scene.add(ring); g.userData.ring = ring;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: SIDEC[def.side], transparent: true, depthTest: true, depthWrite: false, fog: false, toneMapped: false }));
+  ring.renderOrder = 1; ring.userData.r = 2.6; scene.add(ring); g.userData.ring = ring; // 圈贴在脚下地面，被人物挡住而不是压在人物上
   g.userData.chip = chip(def.name + (def.note ? '<i>' + def.note + '</i>' : ''), 'tok ' + def.side, id.endsWith('_main') ? 85 : 80, { tok: id, focus: () => ({ get: t => { const s = tokenState(id, t); return s.pos; }, d: 22000, follow: true }) });
   return g;
 }
@@ -480,7 +480,7 @@ function frame(t) {
     else if (s.moving) face = Math.atan2(s.moving.to[0] - s.moving.from[0], s.moving.to[1] - s.moving.from[1]);
     // 侧身朝镜头：朝向和镜头方向的夹角压到 ±70°，像戏台亮相
     let rel = Math.atan2(Math.sin(face - cy), Math.cos(face - cy)); rel = Math.sign(rel) * Math.min(Math.abs(rel), 1.2); g.userData.U.g.rotation.y = rel;
-    { const rg = g.userData.ring, pu = .5 + .5 * Math.sin(t * 2.4 + id.length); rg.visible = true; rg.position.copy(g.position); rg.position.y += 2; rg.scale.setScalar(sc * rg.userData.r * (1 + .08 * pu)); rg.material.color.set(SIDEC[s.side]); rg.material.opacity = s.alpha * (.45 + .3 * pu); }
+    { const rg = g.userData.ring, pu = .5 + .5 * Math.sin(t * 2.4 + id.length); rg.visible = true; rg.position.copy(g.position); rg.position.y += .15 * sc; rg.scale.setScalar(sc * rg.userData.r * (1 + .08 * pu)); rg.material.color.set(SIDEC[s.side]); rg.material.opacity = s.alpha * (.3 + .2 * pu); }
   }
   const amac = sstep(15000, 40000, dist);
   for (const A of arrows) { const e = A.e; A.m.visible = t >= e.t0 && t < e.actEnd && amac > .02; A.m.material.uniforms.prog.value = cl((t - e.t0) / (e.t1 - e.t0)); A.m.material.uniforms.op.value = cl((e.actEnd - t) / 2) * amac; }
