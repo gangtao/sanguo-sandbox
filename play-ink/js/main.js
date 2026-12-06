@@ -136,7 +136,7 @@ for (const id in P) {
   const p = P[id], [x, z] = placeXZ(id), big = ['xu', 'ye'].includes(id), minor = !!p.minor || MINOR.includes(id), site = !!SITES[id];
   const name = p.offmap ? (p.offmap === 'east' ? p.name + ' →' : p.name + ' ↓') : p.name;
   let icon = null;
-  if (!p.offmap && !['wuchao', 'gushi'].includes(id)) { const half = (S.TOWN[id] ?? 140) || 200, g = new THREE.Mesh(cityIconGeo(p.side, big), cityMat); g.castShadow = true; g.position.set(x, hAt(x, z), z); scene.add(g); icon = { g, half, k: big ? .028 : minor ? .016 : .022 }; ICONS.push(icon); }
+  if (!p.offmap && !['wuchao', 'gushi'].includes(id)) { const half = (S.TOWN[id] ?? 140) || 200, g = new THREE.Mesh(cityIconGeo(p.side, big), cityMat); g.castShadow = true; g.position.set(x, hAt(x, z), z); scene.add(g); icon = { g, half, k: big ? .019 : minor ? .011 : .015 }; ICONS.push(icon); }
   groundLabel(name, x, z, { size: 96, icon, k: big ? .04 : minor ? .026 : .033, pri: big ? 70 : minor ? 40 : site ? 65 : 55, minD: site ? 2600 : 1500, maxD: minor ? 160000 : 1e9, focus: { x, z, d: big ? 3200 : site ? 3600 : 1800 } });
 }
 for (const [k, lo, la] of [['河（汉代故道）', 113.62, 35.05], ['济水', 114.65, 35.14], ['官渡水', 114.5, 34.71], ['太行山', 113.55, 35.95], ['嵩山', 113.05, 34.45], ['圃田泽', 113.82, 34.77], ['颍水', 113.4, 34.27]]) {
@@ -524,15 +524,16 @@ function overlays(t, dist) {
   for (const f of FRONTS) { const on = t >= f.t0 && t < f.t1, op = on ? sstep(1200, 3000, dist) * (1 - sstep(60000, 120000, dist)) * cl((t - f.t0) / 1.5) : 0; f.m.visible = op > .02; f.u.op.value = op * .8; f.u.w.value = cl(dist * .006, 40, 500); f.op = op; }
   roadU.w.value = cl(dist * .0016, 4, 700); roadU.op.value = sstep(2500, 8000, dist); roadU.lit.value = sun.intensity > .8 ? 1 : .45;
   // 避让：先放界面框，再按优先级放部队色牌，最后放地名
-  const placed = [];
+  const placed = [], v = new V3(), CP = [];
   for (const el of UIBOX) { if (!el || el.hidden || getComputedStyle(el).opacity < .05) continue; const r = el.getBoundingClientRect(); if (r.width) placed.push([r.left, r.top, r.right, r.bottom]); }
   const hit = r => placed.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+  // 部队人物在屏幕上占的框也算进去，标签不压任何一支部队
+  for (const id in TOK) { const g = TOK[id]; if (!g.visible) continue; const a = scr(g.position); v.copy(g.position); v.y += 4 * g.userData.sc; const b = scr(v); if (!a || !b) continue; const h = Math.abs(a[1] - b[1]), w = h * .9; placed.push([a[0] - w, b[1], a[0] + w, a[1]]); }
   if (!chSorted) { CH.sort((a, b) => b.pri - a.pri); GL.sort((a, b) => b.pri - a.pri); chSorted = true; }
-  const v = new V3();
   for (const c of CH) {
     let op = 0;
     if (c.army) { const a = c.army; if (a.mesh.visible && t < (c.until ?? Infinity) + 3) { const [x, z] = a.center(Math.min(t, c.until ?? Infinity)); v.set(x, hAt(x, z) + 8, z); op = 1 - sstep(2500, 5000, cam.position.distanceTo(v)); } }
-    else if (c.tok) { const g = TOK[c.tok]; if (g.visible) { v.copy(g.position); v.y += 5 * g.userData.sc; op = g.userData.op;
+    else if (c.tok) { const g = TOK[c.tok]; if (g.visible) { const hx = cam.position.x - g.position.x, hz = cam.position.z - g.position.z, hl = Math.hypot(hx, hz) || 1, rr = 2.9 * g.userData.sc; v.set(g.position.x + hx / hl * rr, g.position.y, g.position.z + hz / hl * rr); op = g.userData.op; c.below = true; // 标签放在部队脚下圈的前沿下面，不挡人物
       const st = tokenState(c.tok, t); let at = ''; if (!st.moving) { let bd = 4000; for (const k in PXZ) { const d = Math.hypot(PXZ[k][0] - g.position.x, PXZ[k][1] - g.position.z); if (d < bd) { bd = d; at = P[k].name; } } } // 驻在城邑时，色牌上写“驻某地”
       if (at !== c.at) { c.at = at; const def = D.tokens[c.tok]; c.el.innerHTML = def.name + (at ? '<b>驻' + at + '</b>' : '') + (def.note ? '<i>' + def.note + '</i>' : ''); const dd = c.el.style.display; c.el.style.display = 'block'; c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; c.el.style.display = dd; } } }
     else if (c.mark) { const k = c.mark; if (t >= k.t0 && t < k.t1) { v.set(k.x, k.y, k.z); op = cl((t - k.t0) / .8) * (1 - sstep(4000, 8000, dist)); } }
@@ -540,8 +541,8 @@ function overlays(t, dist) {
     else if (c.grain) { const G = c.grain; if (G.m.visible) { v.copy(G.m.position); v.y += 14 * G.s; op = cl((t - G.t0) / 2) * sstep(4000, 9000, dist); } }
     else { const f = FRONTS.find(f => f.c === c); if (f && f.op > .05) { v.set(f.mid[0], hAt(f.mid[0], f.mid[1]) + 20, f.mid[1]); op = f.op; } }
     let show = op > .05; let r;
-    if (show) { const s = scr(v); if (!s) show = false; else { r = [s[0] - c.w / 2, s[1] - c.h - 4, s[0] + c.w / 2, s[1] - 4]; if (r[2] < 0 || r[0] > innerWidth || r[3] < 0 || r[1] > VH() || hit(r)) show = false; } }
-    if (show) { placed.push([r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3]); c.el.style.transform = `translate(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px)`; c.el.style.opacity = op.toFixed(2); }
+    if (show) { const s = scr(v); if (!s) show = false; else { r = c.below ? [s[0] - c.w / 2, s[1] + 2, s[0] + c.w / 2, s[1] + c.h + 2] : [s[0] - c.w / 2, s[1] - c.h - 4, s[0] + c.w / 2, s[1] - 4]; if (c.below && hit(r)) { let ok = false; for (const [dx, dy] of [[-c.w * .5 - 34, -c.h * .6], [c.w * .5 + 34, -c.h * .6], [-c.w * .5 - 34, -c.h * 2], [c.w * .5 + 34, -c.h * 2], [-c.w * .5 - 34, c.h * .4], [c.w * .5 + 34, c.h * .4], [0, c.h * 1.2]]) { const r2 = [r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]; if (!hit(r2)) { r = r2; ok = true; break; } } if (!ok) { r = [r[0] - c.w * .5 - 34, r[1] - c.h * .6, r[2] - c.w * .5 - 34, r[3] - c.h * .6]; for (let k = 0; k < 6 && CP.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]); k++) { r[1] += c.h + 4; r[3] += c.h + 4; } c.force = true; } else c.force = false; } else c.force = false; if (r[2] < 0 || r[0] > innerWidth || r[3] < 0 || r[1] > VH() || (!c.force && hit(r))) show = false; } }
+    if (show) { placed.push([r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3]); CP.push(placed[placed.length - 1]); c.el.style.transform = `translate(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px)`; c.el.style.opacity = op.toFixed(2); }
     if (show !== c.on) { c.el.style.display = show ? 'block' : 'none'; c.on = show; }
   }
   for (const G of GR) { const on = t >= G.t0 && t < G.t1, dc = cam.position.distanceTo(G.m.position); G.s = Math.max(1, dc * .0016); G.m.scale.setScalar(G.s); G.m.position.set(G.x + 5 * G.s * 2.2, hAt(G.x, G.z), G.z - 5 * G.s * 1.2); G.m.visible = on && dc * .0016 > 1.2; }
