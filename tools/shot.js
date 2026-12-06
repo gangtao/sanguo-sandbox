@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const VENDOR = process.env.THREE_DIR || '/home/user/sandbox/three';
-const URL = process.env.URL || 'http://127.0.0.1:8766/play/index.html';
+const URL = process.env.URL || "http://127.0.0.1:8766/" + (process.env.APP || "play") + "/index.html";
 const EXTRA = process.env.Q || '';
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -17,7 +17,7 @@ const EXTRA = process.env.Q || '';
   await p.goto(URL + '?shot=1' + EXTRA, { waitUntil: 'load' });
   await p.waitForFunction(() => window.__info, null, { timeout: 300000 });
   const info = await p.evaluate(() => window.__info);
-  console.log('total', info.TOTAL.toFixed(0), 's;', info.acts.map(a => `${a.id}@${a.start.toFixed(0)}`).join(' '));
+  if (info.vg) console.log(info.vg.join(' ; ')); console.log('total', info.TOTAL.toFixed(0), 's;', info.acts.map(a => `${a.id}@${a.start.toFixed(0)}`).join(' '));
   fs.mkdirSync('out', { recursive: true });
   const ts = process.argv.slice(2).map(Number);
   for (const t of ts) {
