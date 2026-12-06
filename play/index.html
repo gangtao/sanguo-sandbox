@@ -6,7 +6,8 @@
 @font-face{font-family:WK;src:url(wk.woff2) format('woff2')}
 :root{--ink:#f2e8d2;--dim:#b8aa8c;--bg:#120e0a;--cao:#c2402f;--yuan:#d0a644;--liu:#4f8a80;--panel:rgba(16,12,8,.66);--line:rgba(242,232,210,.16)}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:WK,serif}
-canvas{display:block;width:100%;height:100%;touch-action:none}
+canvas{display:block;width:100%;height:calc(100% - var(--band,190px));touch-action:none}
+#band{position:absolute;left:0;right:0;bottom:0;height:var(--band,190px);background:#17110c;border-top:1px solid rgba(214,170,64,.35);box-shadow:0 -6px 18px rgba(0,0,0,.45)}
 #ui{position:fixed;inset:0;pointer-events:none}
 #act{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:14px;display:flex;align-items:baseline;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:18px;max-width:calc(100% - 32px)}
 #act .d{font-size:14px;color:var(--dim);white-space:nowrap}
@@ -19,13 +20,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #title .t{font-size:44px;letter-spacing:4px}
 #title .d{font-size:17px;color:var(--dim);margin-top:8px}
 #title .c{font-size:18px;margin-top:14px;line-height:1.6}
-#cap{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);width:min(880px,calc(100% - 32px));background:linear-gradient(rgba(14,10,7,.0),rgba(14,10,7,.62) 18%,rgba(14,10,7,.62));border-radius:12px;padding:14px 20px 12px;text-align:center}
-#sub{font-size:24px;line-height:1.55;text-shadow:0 1px 4px #000}
+#cap{position:absolute;left:50%;bottom:68px;transform:translateX(-50%);width:min(1200px,calc(100% - 32px));border-radius:12px;padding:12px 20px 4px;text-align:center}
+#sub{font-size:22px;line-height:1.5;text-shadow:0 1px 4px #000}
 #q{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:15px;color:var(--dim);line-height:1.55;display:flex;gap:10px;justify-content:center;align-items:baseline;flex-wrap:wrap}
 #q .qt{color:#e0d3b6}
 .lv{font-size:12px;padding:1px 7px;border-radius:3px;white-space:nowrap;color:#f2e8d2}
 .lv.史书{background:#2f5a3a}.lv.推测{background:#7a5a1e}.lv.推想{background:#555}
-#bot{position:absolute;left:0;right:0;bottom:0;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:auto;display:flex;align-items:center;gap:10px}
+#bot{position:absolute;left:0;right:0;bottom:0;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));pointer-events:auto;display:flex;align-items:center;gap:10px}
 #bot button{font:inherit;font-size:15px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
 #tl{position:relative;flex:1;height:58px;cursor:pointer;min-width:0}
 #tl .seg{position:absolute;top:32px;height:6px;background:rgba(255,255,255,.14);border-right:2px solid rgba(0,0,0,.7)}
@@ -57,7 +58,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .lb i{font-style:normal;font-size:11px;opacity:.75;margin-left:4px}
 #info{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:84px;width:280px;background:rgba(16,12,8,.9);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--dim);pointer-events:auto}
 #info b{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;border-radius:2px}
-@media (max-width:760px){#tl .el{font-size:10px}#tl .dt{font-size:10px}#stat{display:none}#act{max-width:calc(100% - 32px);font-size:15px}#sub{font-size:18px}#q{font-size:13px}#title .t{font-size:30px}#cap{bottom:82px;padding:10px 12px}}
+@media (max-width:760px){#tl .el{font-size:10px}#tl .dt{font-size:10px}#stat{display:none}#act{max-width:calc(100% - 32px);font-size:15px}#sub{font-size:18px}#q{font-size:13px}#title .t{font-size:30px}#cap{bottom:66px;padding:8px 12px 2px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
@@ -65,6 +66,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div id="load" style="position:fixed;inset:0;display:grid;place-items:center;font-size:22px;color:#d8c8a8;background:#120e0a;z-index:5">正在铺沙盘……</div>
 <div id="ui">
   <div id="labs"></div>
+  <div id="band"></div>
   <div id="act"><span class="t"></span><span class="d"></span></div>
   <div id="title"><div class="t"></div><div class="d"></div><div class="c"></div></div>
   <div id="cap"><div id="sub"></div><div id="q"><span class="qt"></span><span class="src"></span></div></div>

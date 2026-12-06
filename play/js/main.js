@@ -30,8 +30,20 @@ const anchor = (act, t) => { const b = BEATS.find(b => b.act.id === act && b.t =
 // ================= 场景 =================
 const ren = W.makeRenderer(document.getElementById('c'), Q.get('shot'));
 const scene = new THREE.Scene();
-const cam = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 2, 3e6);
-addEventListener('resize', () => { ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+const VH = () => ren.domElement.clientHeight || innerHeight; // 画面区高度（下方字幕带不压地图）
+const cam = new THREE.PerspectiveCamera(34, innerWidth / VH(), 2, 3e6);
+function fitView() { ren.setSize(innerWidth, VH(), false); cam.aspect = innerWidth / VH(); cam.updateProjectionMatrix(); }
+addEventListener('resize', () => { fitBand(); fitView(); });
+// 字幕带高度：按全片最长的一条字幕定，整片不变，地图始终在字幕上方
+function fitBand() {
+  const cap = document.getElementById('cap'), sub = document.getElementById('sub'), qt = cap.querySelector('.qt'), src = cap.querySelector('.src'), q = document.getElementById('q');
+  const o = [sub.textContent, qt.textContent, src.textContent, q.style.display]; let mx = 0;
+  for (const b of BEATS) { sub.textContent = b.text; qt.textContent = b.quote ? '“' + b.quote + '”' : ''; src.textContent = b.quote && b.src ? D.sources[b.src] : ''; q.style.display = b.quote ? '' : 'none'; mx = Math.max(mx, cap.offsetHeight); }
+  [sub.textContent, qt.textContent, src.textContent, q.style.display] = o;
+  const bot = document.getElementById('bot').offsetHeight, band = Math.min(Math.round(mx + bot + 6), Math.round(innerHeight * .42));
+  document.documentElement.style.setProperty('--band', band + 'px');
+}
+fitBand(); fitView();
 await W.buildTerrain(scene); W.buildWater(scene, RV);
 const { hemi, sun } = W.makeLights(scene);
 scene.fog = new THREE.FogExp2('#8a8c88', 1e-5);
@@ -152,6 +164,9 @@ function chip(html, cls, pri, o) {
   const c = { el, w, h, pri, ...o, on: false }; el.onclick = e => { e.stopPropagation(); const f = c.focus(); if (f) focusOn(f); }; CH.push(c); return c;
 }
 for (const k in SITES) for (const mk of (SITES[k].marks || [])) chip(mk.name, 'tag ' + mk.side, 95, { mark: mk, focus: () => ({ x: mk.x, z: mk.z, d: 220 }) });
+// 图外：青州（袁谭）在东北，臧霸从琅琊北上入青州，都在地图东框以外，贴在东框上用箭头示意
+const EDGE = [{ html: '青州　袁谭据守 ▶<i>图外东北约三百公里</i>', side: 'yuan', ll: [115.2, 36.25] }, { html: '臧霸　自琅琊北上入青州 ▶<i>图外以东</i>', side: 'cao', ll: [115.2, 35.35] }];
+for (const E of EDGE) { const [x, z] = proj(...E.ll); E.x = x; E.z = z; E.t0 = anchor('prologue', 26); E.c = chip(E.html, 'tok tag ' + E.side, 90, { edge: E, focus: () => ({ x, z, d: 160000 }) }); }
 for (const G of GR) G.c = chip(G.name, 'grain', 75, { grain: G, focus: () => ({ x: G.x, z: G.z, d: 4000 }) });
 for (const k in SITES) for (const [key, name, side, until] of (SITES[k].tags || [])) {
   const army = SITES[k].armies[key];
@@ -291,6 +306,7 @@ for (const k in SITES) for (const s of SITES[k].shots) if (lastMap(s.t) === 'fie
   }
   SHOTS.push(...add);
 }
+{ const [x, z] = proj(114.8, 35.75), t = anchor('prologue', 26); SHOTS.push({ t: t + 3, x, z, d: 330000, pitch: 1.0, yaw: 0 }); } // 镜头东移，带出图外的青州、臧霸
 SHOTS.sort((a, b) => a.t - b.t);
 function shotPos(s, t) { if (s.tok) { const p = tokenState(s.tok, t).pos; if (p) return p; } if (s.dyn) { const [x, z] = SITES[s.site].armies[s.dyn].center(t); return [x, z]; } return [s.x, s.z]; }
 const tgt = new V3();
@@ -330,7 +346,7 @@ function focusOn(f) {
   focus = { get, d: f.d, follow: !!f.follow, s: performance.now(), t0: ctl.target.clone(), d0: cam.position.distanceTo(ctl.target), dir: new V3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)) };
 }
 const pv = new V3();
-function scr(v) { pv.copy(v).project(cam); if (pv.z > 1 || pv.z < -1) return null; return [(pv.x + 1) / 2 * innerWidth, (1 - pv.y) / 2 * innerHeight]; }
+function scr(v) { pv.copy(v).project(cam); if (pv.z > 1 || pv.z < -1) return null; return [(pv.x + 1) / 2 * innerWidth, (1 - pv.y) / 2 * VH()]; }
 let pd = null;
 ren.domElement.addEventListener('pointerdown', e => { pd = [e.clientX, e.clientY, performance.now()]; dragged = false; });
 ren.domElement.addEventListener('pointermove', e => { if (pd && Math.hypot(e.clientX - pd[0], e.clientY - pd[1]) > 6) dragged = true; });
@@ -365,7 +381,6 @@ function lightAt(t, focus, dist) {
 
 // ---------- 界面 ----------
 const $ = s => document.querySelector(s), tl = $('#tl');
-const SHORT = { 序幕: '序', 尾声: '尾' };
 const DATES = { prologue: '建安四年', liubei: '四年末', baima_siege: '五年二月', baima_relief: '四月', regroup: '四至七月', standoff: '八月', supply: '九月', wuchao: '十月', epilogue: '五年冬' };
 const SEGS = ACTS.map(a => { const d = document.createElement('div'); d.className = 'seg'; d.style.left = (a.start / TOTAL * 100) + '%'; d.style.width = (a.dur / TOTAL * 100) + '%'; d.title = a.title + '（' + a.date + '）'; tl.appendChild(d); return d; });
 const DTS = ACTS.map(a => { if (!DATES[a.id]) return null; const d = document.createElement('div'); d.className = 'dt'; d.textContent = DATES[a.id]; d.style.left = (a.start / TOTAL * 100) + '%'; tl.appendChild(d); return d; });
@@ -401,8 +416,9 @@ function ui(t) {
   }
   if (a !== lastAct) {
     lastAct = a; const [h, n] = a.title.split(' · ');
-    $('#act .t').textContent = a.title.replace(' · ', '　'); $('#act .d').textContent = a.date;
-    $('#title .t').textContent = h + '　' + (n || ''); $('#title .d').textContent = a.date; $('#title .c').textContent = a.cause;
+    const nm = n || h; // 不再用“第几幕”，只写事件名
+    $('#act .t').textContent = nm; $('#act .d').textContent = a.date;
+    $('#title .t').textContent = nm; $('#title .d').textContent = a.date; $('#title .c').textContent = a.cause;
     SEGS.forEach((d, i) => d.classList.toggle('on', ACTS[i] === a)); DTS.forEach((d, i) => d && d.classList.toggle('on', ACTS[i] === a));
   }
   const ta = t - a.start; $('#title').style.opacity = ta < 4.5 ? Math.min(1, ta / .6) * Math.min(1, (4.5 - ta) / .8) : 0;
@@ -462,7 +478,7 @@ function frame(t) {
 }
 
 // ---------- 每帧：部队色块、阵线、文字避让 ----------
-const UIBOX = ['#act', '#cap', '#bot', '#title'].map(q => document.querySelector(q));
+const UIBOX = ['#act', '#title'].map(q => document.querySelector(q));
 let chSorted = false;
 function overlays(t, dist) {
   const yawC = Math.atan2(cam.position.x - tgt.x, cam.position.z - tgt.z);
@@ -487,10 +503,11 @@ function overlays(t, dist) {
     if (c.army) { const a = c.army; if (a.mesh.visible && t < (c.until ?? Infinity) + 3) { const [x, z] = a.center(Math.min(t, c.until ?? Infinity)); v.set(x, hAt(x, z) + 8, z); op = 1 - sstep(2500, 5000, cam.position.distanceTo(v)); } }
     else if (c.tok) { const g = TOK[c.tok]; if (g.visible) { v.copy(g.position); v.y += 5 * g.userData.sc; op = g.userData.op; } }
     else if (c.mark) { const k = c.mark; if (t >= k.t0 && t < k.t1) { v.set(k.x, k.y, k.z); op = cl((t - k.t0) / .8) * (1 - sstep(4000, 8000, dist)); } }
+    else if (c.edge) { const E = c.edge; if (t >= E.t0) { v.set(E.x, hAt(E.x, E.z) + 50, E.z); op = cl((t - E.t0) / 1.5) * sstep(25000, 50000, dist); } }
     else if (c.grain) { const G = c.grain; if (G.m.visible) { v.copy(G.m.position); v.y += 14 * G.s; op = cl((t - G.t0) / 2) * sstep(4000, 9000, dist); } }
     else { const f = FRONTS.find(f => f.c === c); if (f && f.op > .05) { v.set(f.mid[0], hAt(f.mid[0], f.mid[1]) + 20, f.mid[1]); op = f.op; } }
     let show = op > .05; let r;
-    if (show) { const s = scr(v); if (!s) show = false; else { r = [s[0] - c.w / 2, s[1] - c.h - 4, s[0] + c.w / 2, s[1] - 4]; if (r[2] < 0 || r[0] > innerWidth || r[3] < 0 || r[1] > innerHeight || hit(r)) show = false; } }
+    if (show) { const s = scr(v); if (!s) show = false; else { r = [s[0] - c.w / 2, s[1] - c.h - 4, s[0] + c.w / 2, s[1] - 4]; if (r[2] < 0 || r[0] > innerWidth || r[3] < 0 || r[1] > VH() || hit(r)) show = false; } }
     if (show) { placed.push([r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3]); c.el.style.transform = `translate(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px)`; c.el.style.opacity = op.toFixed(2); }
     if (show !== c.on) { c.el.style.display = show ? 'block' : 'none'; c.on = show; }
   }
@@ -509,7 +526,7 @@ function overlays(t, dist) {
       x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]);
     }
     const r = [x0, y0, x1, y1];
-    if (!ok || x1 < 0 || x0 > innerWidth || y1 < 0 || y0 > innerHeight || hit(r)) { L.g.visible = false; continue; }
+    if (!ok || x1 < 0 || x0 > innerWidth || y1 < 0 || y0 > VH() || hit(r)) { L.g.visible = false; continue; }
     placed.push([x0 - 4, y0 - 2, x1 + 4, y1 + 2]); L.rect = r; L.g.visible = true; L.m.material.opacity = op;
   }
 }
